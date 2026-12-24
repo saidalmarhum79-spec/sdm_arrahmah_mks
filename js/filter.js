@@ -15,6 +15,19 @@ function buildFilterDropdowns() {
   });
 }
 
+function normalizeStatusKep(st) {
+  if (!st) return "";
+  const s = st.trim();
+  if (s === "GTY") return "PTY";
+  if (s === "GTTY") return "PTTY";
+  return s;
+}
+
+function normalizeUnit(u) {
+  if (!u) return "";
+  return u.trim() === "Yayasan" ? "Divisi Yayasan" : u.trim();
+}
+
 function applyFilters() {
   if (!allData) return;
   const fS = (document.getElementById("f-search-nama")?.value || "").toLowerCase().trim();
@@ -39,29 +52,32 @@ function applyFilters() {
 
   const todayStr = new Date().toISOString().slice(0, 10);
   const activeCutiNames = new Set(
-    (allData.cuti || []).filter(c => c.tanggal_mulai && c.tanggal_selesai && todayStr >= c.tanggal_mulai && todayStr <= c.tanggal_selesai).map(c => c.nama)
+    (allData.cuti || [])
+      .filter(c => c.status_persetujuan !== "Ditolak" && c.status_persetujuan !== "Selesai" && c.tanggal_mulai && c.tanggal_selesai && todayStr >= c.tanggal_mulai && todayStr <= c.tanggal_selesai)
+      .map(c => c.nama)
   );
 
   let r = allData.pegawai;
   const tot = r.length;
 
+  const nonAktifList = ["Resign", "Pensiun", "Non-Aktif", "Dipecat"];
   if (fSP === "Aktif") {
     r = r.filter(p => p.status_pegawai === "Aktif" && !activeCutiNames.has(p.nama));
   } else if (fSP === "Cuti") {
     r = r.filter(p => p.status_pegawai === "Cuti" || activeCutiNames.has(p.nama));
   } else if (fSP === "Resign") {
-    r = r.filter(p => p.status_pegawai === "Resign" || p.status_pegawai === "Pensiun" || p.status_pegawai === "Non-Aktif");
+    r = r.filter(p => nonAktifList.includes(p.status_pegawai));
   } else if (fSP === "Semua") {
     // Return all
   } else {
-    // Default ("" / Aktif & Cuti): tampilkan pegawai aktif dan cuti (bukan resign/pensiun)
-    r = r.filter(p => p.status_pegawai !== "Resign" && p.status_pegawai !== "Pensiun" && p.status_pegawai !== "Non-Aktif");
+    // Default ("" / Aktif & Cuti): tampilkan pegawai aktif dan cuti (bukan resign/dipecat/pensiun)
+    r = r.filter(p => !nonAktifList.includes(p.status_pegawai));
   }
 
   if (fS) r = r.filter(p => p.nama.toLowerCase().includes(fS));
-  if (fU) r = r.filter(p => p.unit === fU || p.unit_jabatan === fU);
+  if (fU) r = r.filter(p => normalizeUnit(p.unit) === fU || normalizeUnit(p.unit_jabatan) === fU);
   if (fA) r = r.filter(p => p.kelompok_usia === fA);
-  if (fSt) r = r.filter(p => p.status_kepegawaian === fSt);
+  if (fSt) r = r.filter(p => normalizeStatusKep(p.status_kepegawaian) === fSt);
   if (fJ) r = r.filter(p => p.jabatan_aktif === fJ);
   if (fG) r = r.filter(p => p.jenis_kelamin === fG);
   if (fP) r = r.filter(p => p.pilar_sdm === fP);
@@ -119,33 +135,39 @@ function renderTable(data) {
 
   const todayStr = new Date().toISOString().slice(0, 10);
   const activeCutiNames = new Set(
-    (allData?.cuti || []).filter(c => c.tanggal_mulai && c.tanggal_selesai && todayStr >= c.tanggal_mulai && todayStr <= c.tanggal_selesai).map(c => c.nama)
+    (allData?.cuti || [])
+      .filter(c => c.status_persetujuan !== "Ditolak" && c.status_persetujuan !== "Selesai" && c.tanggal_mulai && c.tanggal_selesai && todayStr >= c.tanggal_mulai && todayStr <= c.tanggal_selesai)
+      .map(c => c.nama)
   );
 
   tb.innerHTML = data.map((p, idx) => {
     const sc = dataScore(p);
     const col = sc === 100 ? "#059669" : sc >= 50 ? "#D97706" : "#DC2626";
     const isCuti = p.status_pegawai === "Cuti" || activeCutiNames.has(p.nama);
-    const isResign = p.status_pegawai === "Resign" || p.status_pegawai === "Pensiun" || p.status_pegawai === "Non-Aktif";
+    const isResign = ["Resign", "Pensiun", "Non-Aktif", "Dipecat"].includes(p.status_pegawai);
     const statusBadge = isCuti
       ? `<span class="badge badge-amber ml-1.5" style="font-size:10px;">Cuti</span>`
       : isResign
-      ? `<span class="badge badge-rose ml-1.5" style="font-size:10px;">${escHtml(p.status_pegawai)}</span>`
+      ? `<span class="badge ${p.status_pegawai === 'Dipecat' ? 'badge-dark' : 'badge-rose'} ml-1.5" style="font-size:10px;">${escHtml(p.status_pegawai)}</span>`
       : '';
 
     const adminActions = isAdmin ? `
       <span class="text-slate-300">·</span>
       <button onclick="openQuickCutiByIndex(${idx})" class="text-amber-600 hover:text-amber-800 text-xs font-semibold" title="Catat Cuti">+Cuti</button>
       <span class="text-slate-300">·</span>
+      <button onclick="openQuickSanksiByIndex(${idx})" class="text-rose-600 hover:text-rose-800 text-xs font-semibold" title="Catat Pembinaan / Sanksi">Sanksi</button>
+      <span class="text-slate-300">·</span>
+      <button onclick="openQuickSkByIndex(${idx})" class="text-violet-600 hover:text-violet-800 text-xs font-semibold" title="Tambah SK Kegiatan">+SK</button>
+      <span class="text-slate-300">·</span>
       <button onclick="openQuickStatusByIndex(${idx})" class="text-slate-600 hover:text-slate-800 text-xs font-semibold" title="Ubah Status Pegawai">Status</button>
       <span class="text-slate-300">·</span>
-      <button onclick="openQuickJabatanByIndex(${idx})" class="text-violet-600 hover:text-violet-800 text-xs font-semibold" title="Mutasi Jabatan">Mutasi</button>
+      <button onclick="openQuickJabatanByIndex(${idx})" class="text-sky-700 hover:text-sky-900 text-xs font-semibold" title="Mutasi Jabatan">Mutasi</button>
     ` : '';
     return `<tr>
       <td class="font-mono text-xs text-slate-500">${escHtml(p.niy)}</td>
       <td class="font-medium text-slate-800">${escHtml(p.nama)}${statusBadge}</td>
-      <td><span class="badge badge-slate">${escHtml(p.unit)}</span></td>
-      <td><span class="badge badge-gray">${escHtml(p.status_kepegawaian)}</span></td>
+      <td><span class="badge badge-slate">${escHtml(normalizeUnit(p.unit))}</span></td>
+      <td><span class="badge badge-gray">${escHtml(normalizeStatusKep(p.status_kepegawaian))}</span></td>
       <td class="text-slate-700">${escHtml(p.jabatan_aktif || "–")}${p.rincian_tugas ? ` <span class="text-slate-400 text-xs">· ${escHtml(p.rincian_tugas)}</span>` : ""}</td>
       <td><span class="badge ${pB[p.pilar_sdm] || "badge-gray"}" style="font-size:10.5px">${escHtml(p.pilar_sdm)}</span></td>
       <td class="text-slate-500 text-xs">${escHtml(p.kelompok_masa_kerja)}</td>

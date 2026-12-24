@@ -272,7 +272,8 @@ function openRecordCutiModal(namaPegawai) {
 function onCutiPegawaiChange() {
   const nama = getVal("m-cuti-nama");
   const p = (allData?.pegawai || []).find(x => x.nama === nama);
-  setVal("m-cuti-unit", p?.unit || p?.unit_jabatan || "Yayasan");
+  const u = p?.unit || p?.unit_jabatan || "Divisi Yayasan";
+  setVal("m-cuti-unit", u === "Yayasan" ? "Divisi Yayasan" : u);
 }
 
 function calcCutiDays() {
@@ -376,4 +377,331 @@ function openQuickCutiByIndex(idx) {
   const p = (window._currentTableData || [])[idx];
   if (!p) return;
   openRecordCutiModal(p.nama);
+}
+
+// ===== MANAJEMEN PEMBINAAN & SANKSI PEGAWAI =====
+
+function openQuickSanksiByIndex(idx) {
+  const p = (window._currentTableData || [])[idx];
+  if (!p) return;
+  openRecordSanksiModal(p.nama);
+}
+
+function openRecordSanksiModal(namaPegawai) {
+  const sel = document.getElementById("m-sanksi-nama");
+  if (!sel) return;
+  const names = (allData?.pegawai || []).map(p => p.nama).sort();
+  sel.innerHTML = '<option value="">-- Pilih Pegawai --</option>' +
+    names.map(n => `<option value="${escHtml(n)}">${escHtml(n)}</option>`).join("");
+  sel.value = (namaPegawai && typeof namaPegawai === "string") ? namaPegawai.trim() : "";
+  onSanksiPegawaiChange();
+
+  setVal("m-sanksi-jenis", "Teguran Lisan");
+  setVal("m-sanksi-tanggal", new Date().toISOString().slice(0, 10));
+  setVal("m-sanksi-nosurat", "");
+  setVal("m-sanksi-pelanggaran", "");
+  setVal("m-sanksi-tindak", "");
+  setVal("m-sanksi-status", "Aktif");
+  setVal("m-sanksi-link", "");
+  onSanksiJenisChange();
+  openModal("modal-record-sanksi");
+}
+
+function onSanksiPegawaiChange() {
+  const nama = getVal("m-sanksi-nama");
+  const p = (allData?.pegawai || []).find(x => x.nama === nama);
+  const u = p?.unit || p?.unit_jabatan || "Divisi Yayasan";
+  setVal("m-sanksi-unit", u === "Yayasan" ? "Divisi Yayasan" : u);
+}
+
+function onSanksiJenisChange() {
+  const jenis = getVal("m-sanksi-jenis");
+  const warn = document.getElementById("m-sanksi-pecat-warn");
+  if (warn) warn.classList.toggle("hidden", jenis !== "Pecat");
+}
+
+async function submitRecordSanksi() {
+  const nama = getVal("m-sanksi-nama");
+  const jenis = getVal("m-sanksi-jenis");
+  const tanggal = getVal("m-sanksi-tanggal");
+  const pelanggaran = getVal("m-sanksi-pelanggaran").trim();
+
+  if (!nama) { showToast("Pilih nama pegawai terlebih dahulu", "error"); return; }
+  if (!tanggal) { showToast("Tanggal wajib diisi", "error"); return; }
+  if (!pelanggaran) { showToast("Uraian pelanggaran / alasan wajib diisi", "error"); return; }
+  if (jenis === "Pecat" && !confirm(`Konfirmasi: Anda akan mencatat sanksi PECAT untuk ${nama} dan mengubah statusnya menjadi Dipecat. Lanjutkan?`)) return;
+
+  const btn = document.getElementById("btn-submit-sanksi");
+  btn.disabled = true; btn.textContent = "Menyimpan...";
+
+  const payload = {
+    nama,
+    unit: getVal("m-sanksi-unit"),
+    jenis_sanksi: jenis,
+    tanggal,
+    no_surat: getVal("m-sanksi-nosurat").trim(),
+    pelanggaran,
+    tindak_lanjut: getVal("m-sanksi-tindak").trim(),
+    status_sanksi: getVal("m-sanksi-status") || "Aktif",
+    link_dokumen: getVal("m-sanksi-link").trim()
+  };
+
+  if (isDemoMode || !API_URL || API_URL.includes("GANTI_DENGAN")) {
+    setTimeout(() => {
+      allData.sanksi = allData.sanksi || [];
+      allData.sanksi.unshift({
+        id_sanksi: "SKS-" + tanggal.replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase(),
+        ...payload,
+        created_at: new Date().toISOString()
+      });
+      if (jenis === "Pecat") {
+        const p = (allData.pegawai || []).find(x => x.nama === nama);
+        if (p) p.status_pegawai = "Dipecat";
+      }
+      showToast("✓ [Mode Demo] Catatan sanksi berhasil disimpan!", "success");
+      closeModal("modal-record-sanksi");
+      btn.disabled = false; btn.textContent = "Simpan Catatan Sanksi";
+      renderSanksiTab();
+      buildDasbor();
+      applyFilters();
+      if (activeTab === "profil") renderProfil(nama);
+    }, 450);
+    return;
+  }
+
+  try {
+    const r = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "recordSanksi", data: payload }),
+      redirect: "follow"
+    });
+    const j = await r.json();
+    if (j.status === "ok") {
+      showToast("✓ Catatan pembinaan/sanksi tersimpan!", "success");
+      closeModal("modal-record-sanksi");
+      reloadData();
+    } else {
+      throw new Error(j.message || "Gagal menyimpan data sanksi");
+    }
+  } catch (err) {
+    showToast("Gagal: " + err.message, "error");
+  }
+  btn.disabled = false; btn.textContent = "Simpan Catatan Sanksi";
+}
+
+function renderSanksiTab() {
+  if (!allData) return;
+  const rows = allData.sanksi || [];
+  const cnt = (j) => rows.filter(r => r.jenis_sanksi === j).length;
+  const setCnt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setCnt("sanksi-cnt-lisan", cnt("Teguran Lisan"));
+  setCnt("sanksi-cnt-tertulis", cnt("Teguran Tertulis"));
+  setCnt("sanksi-cnt-sp1", cnt("SP 1"));
+  setCnt("sanksi-cnt-sp2", cnt("SP 2"));
+  setCnt("sanksi-cnt-pecat", cnt("Pecat"));
+
+  const q = (document.getElementById("f-sanksi-search")?.value || "").toLowerCase().trim();
+  const fJenis = document.getElementById("f-sanksi-jenis")?.value || "";
+  const fUnit = document.getElementById("f-sanksi-unit")?.value || "";
+
+  const filtered = rows.filter(r => {
+    const u = r.unit === "Yayasan" ? "Divisi Yayasan" : (r.unit || "");
+    if (fJenis && r.jenis_sanksi !== fJenis) return false;
+    if (fUnit && u !== fUnit) return false;
+    if (q) {
+      const hay = `${r.nama || ""} ${r.no_surat || ""} ${r.pelanggaran || ""} ${r.tindak_lanjut || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }).sort((a, b) => (b.tanggal || "").localeCompare(a.tanggal || ""));
+
+  const tb = document.getElementById("sanksi-table-body");
+  if (!tb) return;
+  if (!filtered.length) {
+    tb.innerHTML = '<tr><td colspan="9" class="text-center text-slate-400 py-8">Belum ada data pembinaan / sanksi</td></tr>';
+    return;
+  }
+
+  const sBadge = {
+    "Teguran Lisan": "badge-sky",
+    "Teguran Tertulis": "badge-gold",
+    "SP 1": "badge-orange",
+    "SP 2": "badge-rose",
+    "Pecat": "badge-dark"
+  };
+
+  tb.innerHTML = filtered.map(r => {
+    const u = r.unit === "Yayasan" ? "Divisi Yayasan" : (r.unit || "–");
+    return `<tr>
+      <td class="whitespace-nowrap text-xs text-slate-600">${r.tanggal ? formatDate(r.tanggal) : "–"}</td>
+      <td class="font-medium text-slate-800"><a href="#" onclick="openProfil('${escHtml(r.nama).replace(/'/g, "\\'")}');return false;" class="hover:text-sky-600">${escHtml(r.nama)}</a></td>
+      <td><span class="badge badge-slate">${escHtml(u)}</span></td>
+      <td><span class="badge ${sBadge[r.jenis_sanksi] || "badge-slate"}">${escHtml(r.jenis_sanksi)}</span></td>
+      <td class="text-xs font-mono text-slate-500">${escHtml(r.no_surat) || "–"}</td>
+      <td class="text-slate-700">${escHtml(r.pelanggaran) || "–"}</td>
+      <td class="text-xs text-slate-600">${escHtml(r.tindak_lanjut) || "–"}</td>
+      <td><span class="badge ${r.status_sanksi === "Selesai" ? "badge-green" : "badge-rose"}">${escHtml(r.status_sanksi || "Aktif")}</span></td>
+      <td>${r.link_dokumen ? `<a href="${escHtml(r.link_dokumen)}" target="_blank" rel="noopener" class="text-sky-600 hover:underline text-xs font-semibold">Lihat →</a>` : "–"}</td>
+    </tr>`;
+  }).join("");
+}
+
+// ===== MANAJEMEN DATA SK KEGIATAN GURU / PEGAWAI =====
+
+function openQuickSkByIndex(idx) {
+  const p = (window._currentTableData || [])[idx];
+  if (!p) return;
+  openRecordSkModal(p.nama);
+}
+
+function openRecordSkModal(namaPegawai) {
+  const sel = document.getElementById("m-sk-nama");
+  if (!sel) return;
+  const names = (allData?.pegawai || []).map(p => p.nama).sort();
+  sel.innerHTML = '<option value="">-- Pilih Pegawai --</option>' +
+    names.map(n => `<option value="${escHtml(n)}">${escHtml(n)}</option>`).join("");
+  sel.value = (namaPegawai && typeof namaPegawai === "string") ? namaPegawai.trim() : "";
+
+  const today = new Date().toISOString().slice(0, 10);
+  setVal("m-sk-kegiatan", "");
+  setVal("m-sk-peran", "");
+  setVal("m-sk-tingkat", "Divisi Yayasan");
+  setVal("m-sk-nomor", "");
+  setVal("m-sk-tanggal", today);
+  setVal("m-sk-tahun", today.slice(0, 4));
+  setVal("m-sk-link", "");
+  setVal("m-sk-ket", "");
+  openModal("modal-record-sk");
+}
+
+function onSkTanggalChange() {
+  const tgl = getVal("m-sk-tanggal");
+  if (tgl && tgl.length >= 4) setVal("m-sk-tahun", tgl.slice(0, 4));
+}
+
+async function submitRecordSk() {
+  const nama = getVal("m-sk-nama");
+  const kegiatan = getVal("m-sk-kegiatan").trim();
+  const peran = getVal("m-sk-peran").trim();
+  const no_sk = getVal("m-sk-nomor").trim();
+  const tahun = getVal("m-sk-tahun").trim() || new Date().getFullYear().toString();
+
+  if (!nama) { showToast("Pilih nama guru / pegawai", "error"); return; }
+  if (!kegiatan) { showToast("Nama kegiatan wajib diisi", "error"); return; }
+  if (!peran) { showToast("Peran / jabatan wajib diisi", "error"); return; }
+  if (!no_sk) { showToast("Nomor SK wajib diisi", "error"); return; }
+
+  const btn = document.getElementById("btn-submit-sk");
+  btn.disabled = true; btn.textContent = "Menyimpan...";
+
+  const payload = {
+    nama,
+    kegiatan,
+    peran,
+    tahun,
+    tingkat: getVal("m-sk-tingkat") || "Divisi Yayasan",
+    no_sk,
+    tanggal_sk: getVal("m-sk-tanggal"),
+    link_dokumen: getVal("m-sk-link").trim(),
+    keterangan: getVal("m-sk-ket").trim()
+  };
+
+  if (isDemoMode || !API_URL || API_URL.includes("GANTI_DENGAN")) {
+    setTimeout(() => {
+      allData.kepanitiaan = allData.kepanitiaan || [];
+      allData.kepanitiaan.unshift(payload);
+      showToast("✓ [Mode Demo] Data SK Kegiatan berhasil ditambahkan!", "success");
+      closeModal("modal-record-sk");
+      btn.disabled = false; btn.textContent = "Simpan Data SK";
+      renderSkTab();
+      if (activeTab === "profil") renderProfil(nama);
+    }, 450);
+    return;
+  }
+
+  try {
+    const r = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "recordSkKegiatan", data: payload }),
+      redirect: "follow"
+    });
+    const j = await r.json();
+    if (j.status === "ok") {
+      showToast("✓ Data SK Kegiatan berhasil disimpan!", "success");
+      closeModal("modal-record-sk");
+      reloadData();
+    } else {
+      throw new Error(j.message || "Gagal menyimpan data SK");
+    }
+  } catch (err) {
+    showToast("Gagal: " + err.message, "error");
+  }
+  btn.disabled = false; btn.textContent = "Simpan Data SK";
+}
+
+function renderSkTab() {
+  if (!allData) return;
+  const rows = allData.kepanitiaan || [];
+  const thisYear = String(new Date().getFullYear());
+  const setCnt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  setCnt("sk-cnt-total", rows.length);
+  setCnt("sk-cnt-pegawai", new Set(rows.map(r => (r.nama || "").trim().toLowerCase()).filter(Boolean)).size);
+  setCnt("sk-cnt-tahun", rows.filter(r => String(r.tahun) === thisYear).length);
+
+  // Populate tahun dropdown while preserving current selection
+  const selTahun = document.getElementById("f-sk-tahun");
+  if (selTahun) {
+    const curVal = selTahun.value;
+    const years = [...new Set(rows.map(r => String(r.tahun || "")).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+    selTahun.innerHTML = '<option value="">Semua Tahun</option>' + years.map(y => `<option value="${escHtml(y)}">${escHtml(y)}</option>`).join("");
+    selTahun.value = curVal;
+  }
+
+  const pegUnitMap = {};
+  (allData.pegawai || []).forEach(p => {
+    if (p.nama) {
+      const u = p.unit || p.unit_jabatan || "";
+      pegUnitMap[p.nama.trim().toLowerCase()] = u === "Yayasan" ? "Divisi Yayasan" : u;
+    }
+  });
+
+  const q = (document.getElementById("f-sk-search")?.value || "").toLowerCase().trim();
+  const fTingkat = document.getElementById("f-sk-tingkat")?.value || "";
+  const fTahun = document.getElementById("f-sk-tahun")?.value || "";
+
+  const filtered = rows.filter(r => {
+    const tingkatNorm = r.tingkat === "Yayasan" ? "Divisi Yayasan" : (r.tingkat || "");
+    if (fTingkat && tingkatNorm !== fTingkat) return false;
+    if (fTahun && String(r.tahun) !== fTahun) return false;
+    if (q) {
+      const hay = `${r.nama || ""} ${r.kegiatan || ""} ${r.peran || ""} ${r.no_sk || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }).sort((a, b) => String(b.tahun || "").localeCompare(String(a.tahun || "")));
+
+  const tb = document.getElementById("sk-table-body");
+  if (!tb) return;
+  if (!filtered.length) {
+    tb.innerHTML = '<tr><td colspan="8" class="text-center text-slate-400 py-8">Belum ada data SK kegiatan</td></tr>';
+    return;
+  }
+
+  tb.innerHTML = filtered.map(r => {
+    const unit = pegUnitMap[(r.nama || "").trim().toLowerCase()] || "–";
+    const tingkatNorm = r.tingkat === "Yayasan" ? "Divisi Yayasan" : (r.tingkat || "–");
+    const tglText = r.tanggal_sk ? `${escHtml(r.tahun || "")} · <span class="text-xs text-slate-400">${formatDate(r.tanggal_sk)}</span>` : escHtml(r.tahun || "–");
+    return `<tr>
+      <td class="font-medium text-slate-800"><a href="#" onclick="openProfil('${escHtml(r.nama).replace(/'/g, "\\'")}');return false;" class="hover:text-sky-600">${escHtml(r.nama)}</a></td>
+      <td><span class="badge badge-slate">${escHtml(unit)}</span></td>
+      <td class="font-medium text-slate-800">${escHtml(r.kegiatan)}${r.keterangan ? `<div class="text-xs text-slate-400 font-normal">${escHtml(r.keterangan)}</div>` : ""}</td>
+      <td>${escHtml(r.peran)}</td>
+      <td class="text-xs font-mono text-slate-600">${escHtml(r.no_sk) || "–"}</td>
+      <td class="whitespace-nowrap text-xs text-slate-600">${tglText}</td>
+      <td><span class="badge ${tingkatNorm === "Divisi Yayasan" ? "badge-sky" : "badge-slate"}">${escHtml(tingkatNorm)}</span></td>
+      <td>${r.link_dokumen ? `<a href="${escHtml(r.link_dokumen)}" target="_blank" rel="noopener" class="text-sky-600 hover:underline text-xs font-semibold">Lihat SK →</a>` : "–"}</td>
+    </tr>`;
+  }).join("");
 }

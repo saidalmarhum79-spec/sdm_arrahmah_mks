@@ -5,7 +5,7 @@
 
 // Kosongkan string jika script ini dibuka langsung dari Google Sheet (Extensions > Apps Script).
 // Isi dengan ID Spreadsheet jika Anda menggunakan Apps Script Standalone (script.google.com).
-const SPREADSHEET_ID = "";
+const SPREADSHEET_ID = "114B4C-rLxkwULmuvf5IE2VwnHgHSSfQ_5QBeB7lT0PE";
 const HRD_DRIVE_FOLDER_ID = "";
 
 /**
@@ -51,7 +51,7 @@ const SHEET_CONFIG = {
   "Riwayat Kepanitiaan": {
     key: "kepanitiaan",
     fields: [
-      "nama","kegiatan","peran","tahun","tingkat","no_sk"
+      "nama","kegiatan","peran","tahun","tingkat","no_sk","tanggal_sk","link_dokumen","keterangan"
     ]
   },
   "Riwayat Pendidikan": {
@@ -92,6 +92,13 @@ const SHEET_CONFIG = {
     fields: [
       "id_cuti","nama","unit","jenis_cuti","tanggal_mulai","tanggal_selesai",
       "durasi_hari","pengganti_inval","keterangan","status_persetujuan","created_at"
+    ]
+  },
+  "Data Sanksi": {
+    key: "sanksi",
+    fields: [
+      "id_sanksi","nama","unit","jenis_sanksi","tanggal","no_surat",
+      "pelanggaran","tindak_lanjut","status_sanksi","link_dokumen","created_at"
     ]
   }
 };
@@ -287,6 +294,14 @@ function doPost(e) {
       return handleRecordCuti(body.data);
     }
 
+    if (action === "recordSanksi") {
+      return handleRecordSanksi(body.data);
+    }
+
+    if (action === "recordSkKegiatan") {
+      return handleRecordSkKegiatan(body.data);
+    }
+
     if (action === "uploadFile") {
       return handleUploadFile(body);
     }
@@ -430,7 +445,7 @@ function handleFormSubmission(d) {
           d.golongan_darah || "-", d.status_pernikahan || "Belum Menikah",
           d.akun_youtube || "", d.akun_facebook || "", d.akun_instagram || "", d.akun_tiktok || "", d.akun_threads || "",
           d.pilar_sdm || "Tenaga Pendidik", d.tahun_masuk || new Date().getFullYear().toString(),
-          d.status_kepegawaian || "GTY", d.golongan || "", d.tmt_golongan || ""
+          d.status_kepegawaian || "PTY", d.golongan || "", d.tmt_golongan || ""
         ];
         pegSheet.appendRow(sanitizeRow(newRow));
         log.push("Master Pegawai: pegawai baru ditambahkan (" + nextNiy + ")");
@@ -558,7 +573,7 @@ function handleAddEmployee(d) {
     d.golongan_darah || "O", d.status_pernikahan || "Belum Menikah",
     d.akun_youtube || "", d.akun_facebook || "", d.akun_instagram || "", d.akun_tiktok || "", d.akun_threads || "",
     d.pilar_sdm || "Tenaga Pendidik", d.tahun_masuk || new Date().getFullYear().toString(),
-    d.status_kepegawaian || "GTY", d.golongan || "", d.tmt_golongan || ""
+    d.status_kepegawaian || "PTY", d.golongan || "", d.tmt_golongan || ""
   ];
 
   pegSheet.appendRow(sanitizeRow(row));
@@ -627,7 +642,7 @@ function handleAddJabatan(d) {
 
   const idJab = "JB-" + Utilities.getUuid().slice(0, 6);
   jabSheet.appendRow(sanitizeRow([
-    idJab, d.nama, d.nama_jabatan, d.rincian_tugas || "", d.unit_tugas || "Yayasan", "Aktif"
+    idJab, d.nama, d.nama_jabatan, d.rincian_tugas || "", d.unit_tugas || "Divisi Yayasan", "Aktif"
   ]));
 
   return jsonResponse({ status: "ok", message: "Jabatan baru berhasil ditambahkan untuk " + d.nama });
@@ -688,6 +703,91 @@ function handleRecordCuti(d) {
   }
 
   return jsonResponse({ status: "ok", message: "Data cuti berhasil dicatat dengan ID: " + idCuti, id_cuti: idCuti });
+}
+
+function handleRecordSanksi(d) {
+  if (!d || !d.nama || !d.jenis_sanksi || !d.tanggal) {
+    return jsonResponse({ status: "error", message: "Nama, Jenis Sanksi, dan Tanggal wajib diisi." });
+  }
+
+  const ss = getSpreadsheet();
+  let sanksiSheet = ss.getSheetByName("Data Sanksi");
+  if (!sanksiSheet) {
+    sanksiSheet = ss.insertSheet("Data Sanksi");
+    sanksiSheet.appendRow(["ID Sanksi", "Nama Pegawai", "Unit", "Jenis Sanksi", "Tanggal", "No. Surat", "Pelanggaran / Uraian", "Tindak Lanjut", "Status Sanksi", "Link Dokumen", "Created At"]);
+    const range = sanksiSheet.getRange(1, 1, 1, 11);
+    range.setBackground("#072B49").setFontColor("#FFFFFF").setFontWeight("bold").setFontSize(10);
+    sanksiSheet.setFrozenRows(1);
+  }
+
+  const idSanksi = "SKS-" + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyyMMdd") + "-" + Utilities.getUuid().slice(0, 4).toUpperCase();
+  const createdAt = new Date().toISOString();
+
+  sanksiSheet.appendRow(sanitizeRow([
+    idSanksi,
+    d.nama,
+    d.unit || "",
+    d.jenis_sanksi,
+    d.tanggal,
+    d.no_surat || "-",
+    d.pelanggaran || "-",
+    d.tindak_lanjut || "-",
+    d.status_sanksi || "Aktif",
+    d.link_dokumen || "",
+    createdAt
+  ]));
+
+  // Jika sanksi adalah Pecat, otomatis ubah status pegawai menjadi Dipecat
+  if (d.jenis_sanksi === "Pecat") {
+    const pegSheet = ss.getSheetByName("Master Pegawai");
+    if (pegSheet) {
+      const data = pegSheet.getDataRange().getValues();
+      for (let i = 1; i < data.length; i++) {
+        if (String(data[i][1]).trim().toLowerCase() === String(d.nama).trim().toLowerCase()) {
+          pegSheet.getRange(i + 1, 8).setValue("Dipecat");
+          break;
+        }
+      }
+    }
+    const kepSheet = ss.getSheetByName("Riwayat Kepegawaian");
+    if (kepSheet) {
+      kepSheet.appendRow(sanitizeRow([
+        d.nama, "Pemberhentian (Pecat)", d.tanggal, d.tanggal, "Tidak Aktif", d.no_surat || d.pelanggaran || "Dipecat", "-"
+      ]));
+    }
+  }
+
+  return jsonResponse({ status: "ok", message: "Catatan sanksi berhasil disimpan dengan ID: " + idSanksi, id_sanksi: idSanksi });
+}
+
+function handleRecordSkKegiatan(d) {
+  if (!d || !d.nama || !d.kegiatan || !d.peran) {
+    return jsonResponse({ status: "error", message: "Nama, Kegiatan, dan Peran wajib diisi." });
+  }
+
+  const ss = getSpreadsheet();
+  let panSheet = ss.getSheetByName("Riwayat Kepanitiaan");
+  if (!panSheet) {
+    panSheet = ss.insertSheet("Riwayat Kepanitiaan");
+    panSheet.appendRow(["Nama Pegawai", "Nama Kegiatan", "Peran / Jabatan", "Tahun", "Tingkat", "No SK", "Tanggal SK", "Link Dokumen SK", "Keterangan"]);
+    const range = panSheet.getRange(1, 1, 1, 9);
+    range.setBackground("#072B49").setFontColor("#FFFFFF").setFontWeight("bold").setFontSize(10);
+    panSheet.setFrozenRows(1);
+  }
+
+  panSheet.appendRow(sanitizeRow([
+    d.nama,
+    d.kegiatan,
+    d.peran,
+    d.tahun || new Date().getFullYear().toString(),
+    d.tingkat || "Divisi Yayasan",
+    d.no_sk || "-",
+    d.tanggal_sk || "",
+    d.link_dokumen || "",
+    d.keterangan || ""
+  ]));
+
+  return jsonResponse({ status: "ok", message: "Data SK Kegiatan berhasil disimpan untuk " + d.nama });
 }
 
 function handleUploadFile(body) {
@@ -762,7 +862,7 @@ function setupDatabase() {
     },
     {
       name: "Riwayat Kepanitiaan",
-      headers: ["Nama Pegawai", "Nama Kegiatan", "Peran / Jabatan", "Tahun", "Tingkat", "No SK"]
+      headers: ["Nama Pegawai", "Nama Kegiatan", "Peran / Jabatan", "Tahun", "Tingkat", "No SK", "Tanggal SK", "Link Dokumen SK", "Keterangan"]
     },
     {
       name: "Riwayat Pendidikan",
@@ -787,6 +887,10 @@ function setupDatabase() {
     {
       name: "Data Cuti",
       headers: ["ID Cuti", "Nama Pegawai", "Unit", "Jenis Cuti", "Tanggal Mulai", "Tanggal Selesai", "Durasi (Hari)", "Pengganti (Inval)", "Keterangan", "Status Persetujuan", "Created At"]
+    },
+    {
+      name: "Data Sanksi",
+      headers: ["ID Sanksi", "Nama Pegawai", "Unit", "Jenis Sanksi", "Tanggal", "No. Surat", "Pelanggaran / Uraian", "Tindak Lanjut", "Status Sanksi", "Link Dokumen", "Created At"]
     }
   ];
 

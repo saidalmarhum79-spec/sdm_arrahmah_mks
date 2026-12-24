@@ -2,27 +2,56 @@
 // HRIS Yayasan Ar-Rahmah — Dasbor Eksekutif & Chart.js
 // ============================================================
 
+function normalizeUnitName(u) {
+  if (!u) return "";
+  return u.trim() === "Yayasan" ? "Divisi Yayasan" : u.trim();
+}
+
+function getActiveCutiData() {
+  const today = new Date().toISOString().slice(0, 10);
+  const activeLeaves = (allData?.cuti || [])
+    .filter(c => {
+      if (!c.nama) return false;
+      if (c.status_persetujuan === "Ditolak" || c.status_persetujuan === "Selesai") return false;
+      return !!(c.tanggal_mulai && c.tanggal_selesai && c.tanggal_mulai <= today && c.tanggal_selesai >= today);
+    })
+    .sort((a, b) => (a.tanggal_selesai || "").localeCompare(b.tanggal_selesai || ""));
+
+  const activeNameSet = new Set(activeLeaves.map(c => c.nama.trim().toLowerCase()));
+
+  // Sertakan pegawai berstatus "Cuti" di Master Pegawai yang belum tercatat di sheet Data Cuti
+  const masterOnlyCuti = (allData?.pegawai || [])
+    .filter(p => p.status_pegawai === "Cuti" && p.nama && !activeNameSet.has(p.nama.trim().toLowerCase()))
+    .map(p => ({
+      nama: p.nama,
+      unit: normalizeUnitName(p.unit || p.unit_jabatan),
+      jenis_cuti: "Cuti (Status Master)",
+      tanggal_mulai: "",
+      tanggal_selesai: "",
+      durasi_hari: "",
+      pengganti_inval: "",
+      status_persetujuan: "Aktif"
+    }));
+
+  const combined = [...activeLeaves, ...masterOnlyCuti];
+  const allCutiNames = new Set(combined.map(c => c.nama.trim().toLowerCase()));
+  return { list: combined, nameSet: allCutiNames };
+}
+
 function buildDasbor() {
   if (!allData) return;
-  const today = new Date().toISOString().slice(0, 10);
-  
-  // Deteksi pegawai yang sedang dalam masa cuti aktif
-  const activeCutiNames = new Set(
-    (allData.cuti || [])
-      .filter(c => c.status_persetujuan !== "Ditolak" && c.tanggal_mulai <= today && c.tanggal_selesai >= today)
-      .map(c => c.nama.trim().toLowerCase())
-  );
+  const { list: activeCutiList, nameSet: activeCutiNames } = getActiveCutiData();
 
+  const nonAktifStatuses = ["Resign", "Pensiun", "Non-Aktif", "Dipecat"];
   const aktif = allData.pegawai.filter(p => p.status_pegawai === "Aktif" && !activeCutiNames.has((p.nama || "").trim().toLowerCase()));
-  const cutiPegawai = allData.pegawai.filter(p => p.status_pegawai === "Cuti" || activeCutiNames.has((p.nama || "").trim().toLowerCase()));
-  const resign = allData.pegawai.filter(p => p.status_pegawai === "Resign" || p.status_pegawai === "Pensiun" || p.status_pegawai === "Non-Aktif");
+  const resign = allData.pegawai.filter(p => nonAktifStatuses.includes(p.status_pegawai));
   
   document.getElementById("sc-total").textContent = aktif.length;
   document.getElementById("sc-pendidik").textContent = aktif.filter(p => p.pilar_sdm === "Tenaga Pendidik").length;
   document.getElementById("sc-kependidikan").textContent = aktif.filter(p => p.pilar_sdm === "Tenaga Kependidikan").length;
   document.getElementById("sc-penunjang").textContent = aktif.filter(p => p.pilar_sdm === "Tenaga Penunjang/Operasional").length;
   if (document.getElementById("sc-cuti")) {
-    document.getElementById("sc-cuti").textContent = cutiPegawai.length;
+    document.getElementById("sc-cuti").textContent = activeCutiList.length;
   }
   document.getElementById("sc-resign").textContent = resign.length;
   
@@ -33,30 +62,23 @@ function buildDasbor() {
   document.getElementById("sc-bersertifikat").textContent = (aktif.length ? Math.round(aktif.filter(p => namaSertSet.has(p.nama)).length / aktif.length * 100) : 0) + "%";
   document.getElementById("sc-data-lengkap").textContent = (aktif.length ? Math.round(aktif.reduce((s, p) => s + dataScore(p), 0) / aktif.length) : 0) + "%";
   
-  const units = ["PAUD", "SDIT", "SMPIT", "SMAIT", "Yayasan"];
-  const ubClass = { PAUD: "badge-sky", SDIT: "badge-gold", SMPIT: "badge-green", SMAIT: "badge-violet", Yayasan: "badge-rose" };
+  const units = ["PAUD", "SDIT", "SMPIT", "SMAIT", "Divisi Yayasan"];
+  const ubClass = { PAUD: "badge-sky", SDIT: "badge-gold", SMPIT: "badge-green", SMAIT: "badge-violet", "Divisi Yayasan": "badge-blue" };
   document.getElementById("unit-breakdown").innerHTML = units.map(u => {
-    const c = aktif.filter(p => p.unit === u || p.unit_jabatan === u).length;
-    return `<div class="text-center p-4 rounded-xl border-2 border-slate-100"><div class="font-display text-3xl font-bold text-slate-900 mb-1">${c}</div><span class="badge ${ubClass[u]}">${escHtml(u)}</span></div>`;
+    const c = aktif.filter(p => normalizeUnitName(p.unit) === u || normalizeUnitName(p.unit_jabatan) === u).length;
+    return `<div class="text-center p-4 rounded-xl border border-slate-200/80 bg-slate-50/40 hover:bg-white transition"><div class="font-display text-3xl font-bold text-ink mb-1.5">${c}</div><span class="badge ${ubClass[u]}">${escHtml(u)}</span></div>`;
   }).join("");
 
-  renderLeaveWidget();
+  renderLeaveWidget(activeCutiList);
   buildCompletenessGrid(aktif);
   buildCharts(aktif);
   checkEwsAlerts();
 }
 
-function renderLeaveWidget() {
+function renderLeaveWidget(precomputedList) {
   const con = document.getElementById("leave-list-container");
   if (!con) return;
-  const allLeaves = allData?.cuti || [];
-  const today = new Date().toISOString().slice(0, 10);
-  
-  // Cari cuti yang sedang aktif atau yang masih berjalan
-  const activeLeaves = allLeaves.filter(c => {
-    if (c.status_persetujuan === "Ditolak") return false;
-    return (c.tanggal_selesai >= today || c.status_persetujuan === "Disetujui");
-  }).sort((a, b) => (a.tanggal_selesai || "").localeCompare(b.tanggal_selesai || ""));
+  const activeLeaves = Array.isArray(precomputedList) ? precomputedList : getActiveCutiData().list;
 
   if (!activeLeaves.length) {
     con.innerHTML = `
@@ -72,6 +94,7 @@ function renderLeaveWidget() {
 
   const jColors = {
     "Cuti Melahirkan": "badge-rose",
+    "Cuti Menikah": "badge-sky",
     "Cuti Umroh / Haji": "badge-green",
     "Cuti Sakit": "badge-amber",
     "Cuti Alasan Penting": "badge-sky",
@@ -96,31 +119,35 @@ function renderLeaveWidget() {
         </thead>
         <tbody>
           ${activeLeaves.map(c => {
-            const tglEnd = new Date(c.tanggal_selesai);
-            const now = new Date();
-            now.setHours(0, 0, 0, 0);
-            const diffDays = Math.ceil((tglEnd - now) / (1000 * 60 * 60 * 24));
-            
-            let sisaBadge = "";
-            if (diffDays < 0) {
-              sisaBadge = '<span class="text-xs text-slate-400">Selesai</span>';
-            } else if (diffDays === 0) {
-              sisaBadge = '<span class="badge badge-rose font-bold">Hari Terakhir</span>';
-            } else if (diffDays <= 7) {
-              sisaBadge = `<span class="badge badge-amber font-semibold">Sisa ${diffDays} hari</span>`;
-            } else {
-              sisaBadge = `<span class="text-xs font-medium text-slate-600">Sisa ${diffDays} hari</span>`;
+            let sisaBadge = '<span class="text-xs text-slate-400">–</span>';
+            if (c.tanggal_selesai) {
+              const tglEnd = new Date(c.tanggal_selesai);
+              const now = new Date();
+              now.setHours(0, 0, 0, 0);
+              const diffDays = Math.ceil((tglEnd - now) / (1000 * 60 * 60 * 24));
+              if (diffDays < 0) {
+                sisaBadge = '<span class="text-xs text-slate-400">Selesai</span>';
+              } else if (diffDays === 0) {
+                sisaBadge = '<span class="badge badge-rose font-bold">Hari Terakhir</span>';
+              } else if (diffDays <= 7) {
+                sisaBadge = `<span class="badge badge-amber font-semibold">Sisa ${diffDays} hari</span>`;
+              } else {
+                sisaBadge = `<span class="text-xs font-medium text-slate-600">Sisa ${diffDays} hari</span>`;
+              }
             }
+            const periodeText = (c.tanggal_mulai && c.tanggal_selesai)
+              ? `${formatDate(c.tanggal_mulai)} s.d. ${formatDate(c.tanggal_selesai)}`
+              : '<span class="text-slate-400 italic">Belum ada detail tanggal</span>';
 
             return `<tr>
               <td class="font-medium text-slate-800">${escHtml(c.nama)}</td>
-              <td><span class="badge badge-slate">${escHtml(c.unit || "–")}</span></td>
+              <td><span class="badge badge-slate">${escHtml(normalizeUnitName(c.unit) || "–")}</span></td>
               <td><span class="badge ${jColors[c.jenis_cuti] || "badge-slate"}">${escHtml(c.jenis_cuti)}</span></td>
-              <td class="text-xs text-slate-600 whitespace-nowrap">${formatDate(c.tanggal_mulai)} s.d. ${formatDate(c.tanggal_selesai)}</td>
-              <td class="text-xs text-slate-600 font-semibold">${escHtml(c.durasi_hari || "–")} hari</td>
+              <td class="text-xs text-slate-600 whitespace-nowrap">${periodeText}</td>
+              <td class="text-xs text-slate-600 font-semibold">${c.durasi_hari ? escHtml(c.durasi_hari) + " hari" : "–"}</td>
               <td>${sisaBadge}</td>
               <td class="text-xs text-slate-700 font-medium">${c.pengganti_inval ? escHtml(c.pengganti_inval) : '<span class="text-slate-300">–</span>'}</td>
-              <td><span class="badge ${c.status_persetujuan === 'Disetujui' ? 'badge-green' : 'badge-gold'}">${escHtml(c.status_persetujuan || 'Disetujui')}</span></td>
+              <td><span class="badge ${c.status_persetujuan === 'Disetujui' || c.status_persetujuan === 'Aktif' ? 'badge-green' : 'badge-gold'}">${escHtml(c.status_persetujuan || 'Disetujui')}</span></td>
             </tr>`;
           }).join("")}
         </tbody>
@@ -133,7 +160,7 @@ function checkEwsAlerts() {
   if (!allData || !allData.pegawai) return;
   const aktif = allData.pegawai.filter(p => p.status_pegawai === "Aktif");
   const pensiun = aktif.filter(p => parseInt(p.usia) >= 55);
-  const percobaan = aktif.filter(p => p.status_kepegawaian === "Percobaan" || p.status_kepegawaian === "GTTY");
+  const percobaan = aktif.filter(p => p.status_kepegawaian === "Percobaan" || p.status_kepegawaian === "PTTY" || p.status_kepegawaian === "GTTY");
   const uncomplete = aktif.filter(p => dataScore(p) < 50);
 
   // Periksa cuti yang mendekati tanggal selesai (<= 7 hari)
@@ -157,7 +184,7 @@ function checkEwsAlerts() {
     msgs.push(`📅 <strong>Pengingat Cuti:</strong> ${listNames} akan segera menyelesaikan masa cuti (≤ 7 hari lagi). Harap koordinasikan serah terima dengan guru pengganti.`);
   }
   if (pensiun.length) msgs.push(`<strong>${pensiun.length} pegawai</strong> mendekati/memasuki usia pensiun (≥55 tahun).`);
-  if (percobaan.length) msgs.push(`<strong>${percobaan.length} pegawai</strong> berstatus Percobaan/GTTY perlu evaluasi perpanjangan kontrak.`);
+  if (percobaan.length) msgs.push(`<strong>${percobaan.length} pegawai</strong> berstatus Percobaan/PTTY perlu evaluasi perpanjangan kontrak.`);
   if (uncomplete.length) msgs.push(`<strong>${uncomplete.length} pegawai</strong> kelengkapan profilnya masih di bawah 50%.`);
 
   if (msgs.length) {
@@ -179,7 +206,7 @@ function buildCompletenessGrid(aktif) {
     const ns = new Set((allData[c.key] || []).map(d => d.nama));
     const cnt = aktif.filter(p => ns.has(p.nama)).length;
     const pct = aktif.length ? Math.round(cnt / aktif.length * 100) : 0;
-    return `<div class="p-4 rounded-xl border border-slate-100"><div class="flex items-center justify-between mb-2"><span class="text-lg">${c.emoji}</span><span class="text-xs font-bold text-slate-500">${pct}%</span></div><div class="text-xs font-semibold text-slate-600 mb-2">${escHtml(c.label)}</div><div class="progress-bar-track"><div class="progress-bar-fill" style="width:${pct}%;background:linear-gradient(90deg,#0EA5E9,#38BDF8)"></div></div><div class="text-xs text-slate-400 mt-1.5">${cnt} dari ${aktif.length}</div></div>`;
+    return `<div class="p-4 rounded-xl border border-slate-100"><div class="flex items-center justify-between mb-2"><span class="text-lg">${c.emoji}</span><span class="text-xs font-bold text-slate-500">${pct}%</span></div><div class="text-xs font-semibold text-slate-600 mb-2">${escHtml(c.label)}</div><div class="progress-bar-track"><div class="progress-bar-fill" style="width:${pct}%;background:linear-gradient(90deg,#005A9C,#F9B800)"></div></div><div class="text-xs text-slate-400 mt-1.5">${cnt} dari ${aktif.length}</div></div>`;
   }).join("");
 }
 
@@ -191,9 +218,9 @@ function destroyCharts() {
 function buildCharts(aktif) {
   destroyCharts();
   const P = {
-    sky: ["rgba(14,165,233,0.85)", "rgba(56,189,248,0.85)", "rgba(125,211,252,0.85)", "rgba(186,230,253,0.85)", "rgba(224,242,254,0.9)"],
-    gold: ["rgba(217,119,6,0.85)", "rgba(245,158,11,0.85)", "rgba(251,191,36,0.85)", "rgba(252,211,77,0.85)", "rgba(253,230,138,0.85)"],
-    pilar: ["rgba(14,165,233,0.85)", "rgba(217,119,6,0.85)", "rgba(124,58,237,0.85)"]
+    sky: ["rgba(0,90,156,0.92)", "rgba(26,117,187,0.88)", "rgba(66,153,225,0.85)", "rgba(144,205,244,0.88)", "rgba(214,233,250,0.95)"],
+    gold: ["rgba(224,162,0,0.92)", "rgba(249,184,0,0.9)", "rgba(255,205,56,0.88)", "rgba(255,224,115,0.88)", "rgba(255,240,179,0.92)"],
+    pilar: ["rgba(0,90,156,0.92)", "rgba(249,184,0,0.92)", "rgba(16,185,129,0.85)"]
   };
   const co = { responsive: true, maintainAspectRatio: false };
   const lf = { font: { family: "DM Sans", size: 11 } };

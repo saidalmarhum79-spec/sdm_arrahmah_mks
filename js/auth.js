@@ -27,6 +27,7 @@ async function loadData() {
     allData = j.data;
     isDemoMode = false;
     window._hasFullAdminData = true;
+    document.getElementById("data-source-badge")?.classList.add("hidden");
     
     document.getElementById("last-sync").textContent = "Diperbarui: " + new Date(allData.generated_at).toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
     hideLoading();
@@ -40,6 +41,7 @@ async function loadData() {
     }
   } catch(err) {
     console.warn("API Error:", err.message);
+    document.getElementById("data-source-badge")?.classList.remove("hidden");
     loadDemoData();
   }
 }
@@ -216,7 +218,8 @@ function adminLogout() {
 
 function showTab(tabName) {
   activeTab = tabName;
-  ["dasbor", "filter", "profil", "form"].forEach(t => {
+  document.getElementById("app-sidebar")?.classList.remove("mobile-open");
+  ["dasbor", "filter", "profil", "form", "sanksi", "sk"].forEach(t => {
     const el = document.getElementById("tab-" + t);
     if (el) el.classList.add("hidden");
   });
@@ -225,9 +228,11 @@ function showTab(tabName) {
   if (el) { el.classList.remove("hidden"); el.classList.add("fade-in"); }
   
   const titles = {
-    dasbor: ["Dasbor Eksekutif", "Ringkasan data SDM seluruh unit Yayasan Ar-Rahmah"],
-    filter: ["Filter & Data Pegawai", "Pencarian multi-kriteria"],
-    profil: ["Profil Digital Pegawai", "Lihat & cetak profil individual"],
+    dasbor: ["Dasbor Eksekutif", "Ringkasan data SDM seluruh unit Yayasan Ar-Rahmah Sulawesi"],
+    filter: ["Filter & Data Pegawai", "Pencarian multi-kriteria seluruh pegawai"],
+    profil: ["Profil Digital Pegawai", "Lihat & cetak profil individual pegawai"],
+    sanksi: ["Pembinaan & Sanksi Pegawai", "Pencatatan Teguran Lisan, Teguran Tertulis, SP 1, SP 2, dan Pecat"],
+    sk:     ["Data SK Kegiatan Pegawai", "Arsip Surat Keputusan (SK) keterlibatan guru & staf pada kegiatan"],
     form:   ["Input & Update Data Pegawai", "Isi atau perbarui data pegawai"]
   };
   if (titles[tabName]) {
@@ -237,12 +242,14 @@ function showTab(tabName) {
   document.getElementById("nav-" + tabName)?.classList.add("active");
   if (tabName === "form") initForm();
   if (tabName === "dasbor" && allData) setTimeout(() => buildDasbor(), 80);
+  if (tabName === "sanksi" && allData && typeof renderSanksiTab === "function") renderSanksiTab();
+  if (tabName === "sk" && allData && typeof renderSkTab === "function") renderSkTab();
 }
 
 function showLoading() {
   document.getElementById("loading-state").classList.remove("hidden");
   document.getElementById("error-state").classList.add("hidden");
-  ["dasbor", "filter", "profil", "form"].forEach(t => {
+  ["dasbor", "filter", "profil", "form", "sanksi", "sk"].forEach(t => {
     const el = document.getElementById("tab-" + t);
     if (el) el.classList.add("hidden");
   });

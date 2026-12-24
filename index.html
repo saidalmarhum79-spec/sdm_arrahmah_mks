@@ -3,11 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>HRIS Admin — Yayasan Ar-Rahmah</title>
+<title>HRIS — Yayasan Ar-Rahmah Sulawesi</title>
+<link rel="icon" type="image/png" href="assets/logo-arrahmah.png" />
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="css/styles.css" />
 <script>
   tailwind.config = {
@@ -18,9 +19,9 @@
           body:    ["DM Sans", "sans-serif"],
         },
         colors: {
-          sky:  { DEFAULT: "#0EA5E9", 50: "#F0F9FF", 100: "#E0F2FE", 500: "#0EA5E9", 600: "#0284C7", 700: "#0369A1" },
-          gold: { DEFAULT: "#D97706", 50: "#FFFBEB", 100: "#FEF3C7", 300: "#FCD34D", 400: "#FBBF24", 500: "#D97706", 600: "#B45309" },
-          ink:  { DEFAULT: "#0F172A", 50: "#F8FAFC", 100: "#F1F5F9", 200: "#E2E8F0", 300: "#CBD5E1", 400: "#94A3B8", 500: "#64748B", 600: "#475569", 700: "#334155", 800: "#1E293B", 900: "#0F172A" },
+          sky:  { DEFAULT: "#005A9C", 50: "#EBF4FC", 100: "#D6E9FA", 500: "#006BB6", 600: "#005A9C", 700: "#00447A" },
+          gold: { DEFAULT: "#F9B800", 50: "#FFFBEB", 100: "#FFF4CC", 300: "#FFD54F", 400: "#F9B800", 500: "#E0A200", 600: "#B88200" },
+          ink:  { DEFAULT: "#072B49", 50: "#F8FAFC", 100: "#F1F5F9", 200: "#E2E8F0", 300: "#CBD5E1", 400: "#94A3B8", 500: "#64748B", 600: "#475569", 700: "#334155", 800: "#0A375E", 900: "#072B49" },
         }
       }
     }
@@ -30,68 +31,92 @@
 <body>
 
 <!-- ===== SIDEBAR ===== -->
-<aside class="sidebar">
-  <div class="p-6 border-b border-white/10">
-    <div class="flex items-center gap-3">
-      <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#0EA5E9,#0369A1)">
-        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-      </div>
-      <div>
-        <div class="text-white text-sm font-semibold leading-tight font-display">Yayasan Ar-Rahmah</div>
-        <div class="text-sky-400 text-xs mt-0.5 font-medium">HRIS Executive</div>
-      </div>
+<aside class="sidebar" id="app-sidebar">
+  <div class="p-4 border-b border-white/10">
+    <div class="sidebar-brand-box">
+      <img src="assets/logo-arrahmah.png" alt="Yayasan Ar-Rahmah Sulawesi" class="sidebar-brand-logo" />
+    </div>
+    <div class="text-center mt-2.5">
+      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style="background:rgba(249,184,0,0.16);color:#F9B800;border:1px solid rgba(249,184,0,0.3)">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+        HRIS Executive Portal
+      </span>
     </div>
   </div>
-  <nav class="flex-1 py-4 px-2">
-    <div class="text-xs px-3 mb-2 font-semibold uppercase tracking-wider" style="color:#475569">Menu Utama</div>
-    <a class="nav-item active" onclick="showTab('dasbor')" href="#" id="nav-dasbor">
+  <nav class="flex-1 py-4 px-2 overflow-y-auto">
+    <div class="text-[11px] px-3 mb-2 font-semibold uppercase tracking-wider" style="color:#6E95B8">Menu Utama</div>
+    <a class="nav-item active" onclick="showTab('dasbor');return false;" href="#" id="nav-dasbor">
       <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
       <span>Dasbor Eksekutif</span>
     </a>
-    <a class="nav-item" onclick="showTab('filter')" href="#" id="nav-filter">
+    <a class="nav-item" onclick="showTab('filter');return false;" href="#" id="nav-filter">
       <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/></svg>
       <span>Filter &amp; Data Pegawai</span>
     </a>
-    <a class="nav-item" onclick="showTab('profil')" href="#" id="nav-profil">
+    <a class="nav-item" onclick="showTab('profil');return false;" href="#" id="nav-profil">
       <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
       <span>Profil Digital Pegawai</span>
     </a>
-    <div class="text-xs px-3 mb-2 mt-4 font-semibold uppercase tracking-wider" style="color:#475569">Layanan Mandiri</div>
-    <a class="nav-item" onclick="showTab('form')" href="#" id="nav-form">
+
+    <div class="text-[11px] px-3 mb-2 mt-5 font-semibold uppercase tracking-wider" style="color:#6E95B8">Manajemen HRD</div>
+    <a class="nav-item" onclick="showTab('sanksi');return false;" href="#" id="nav-sanksi">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      <span>Pembinaan &amp; Sanksi</span>
+    </a>
+    <a class="nav-item" onclick="showTab('sk');return false;" href="#" id="nav-sk">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      <span>Data SK Kegiatan</span>
+    </a>
+
+    <div class="text-[11px] px-3 mb-2 mt-5 font-semibold uppercase tracking-wider" style="color:#6E95B8">Layanan Mandiri</div>
+    <a class="nav-item" onclick="showTab('form');return false;" href="#" id="nav-form">
       <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-      <span>Input / Update Data Pegawai</span>
+      <span>Input / Update Data</span>
     </a>
   </nav>
   <div class="p-4 border-t border-white/10">
-    <a href="#" onclick="openAdminLogin();return false;" id="btn-open-admin-login" class="flex items-center gap-2 text-xs text-slate-400 hover:text-sky-400 transition-colors mb-3">
+    <a href="#" onclick="openAdminLogin();return false;" id="btn-open-admin-login" class="flex items-center justify-center gap-2 text-xs font-semibold py-2.5 px-3 rounded-xl transition-all mb-3" style="background:rgba(249,184,0,0.14);color:#F9B800;border:1px solid rgba(249,184,0,0.3)">
       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
       Masuk sebagai Admin
     </a>
-    <div class="text-xs text-slate-500 leading-relaxed">
-      HRIS v3.1 &bull; Makassar, Sulawesi Selatan<br/>
-      <span id="last-sync" class="text-slate-600">Memuat data...</span>
+    <div class="text-[11px] text-slate-400 leading-relaxed">
+      HRIS v4.0 &bull; Yayasan Ar-Rahmah Sulawesi<br/>
+      <span id="last-sync" class="text-slate-300">Memuat data...</span>
     </div>
   </div>
 </aside>
 
 <!-- ===== MAIN CONTENT ===== -->
 <main class="main-content">
-  <header class="bg-white border-b border-slate-200 px-8 py-4 flex items-center justify-between no-print sticky top-0 z-50" style="box-shadow:0 1px 3px rgba(0,0,0,0.06)">
-    <div>
-      <h1 class="font-display text-xl font-semibold text-slate-900" id="page-title">Dasbor Eksekutif</h1>
-      <p class="text-xs text-slate-400 mt-0.5" id="page-subtitle">Ringkasan data SDM seluruh unit Yayasan Ar-Rahmah</p>
-    </div>
+  <div class="ar-top-accent no-print"></div>
+  <header class="bg-white border-b border-slate-200/80 px-6 md:px-8 py-4 flex flex-wrap items-center justify-between gap-3 no-print sticky top-0 z-50" style="box-shadow:0 2px 10px rgba(7,43,73,0.05)">
     <div class="flex items-center gap-3">
-      <button onclick="openRecordCutiModal()" class="admin-only flex items-center gap-2 px-3.5 py-2 text-sm font-semibold text-white bg-amber-600 hover:bg-amber-700 transition-all rounded-xl shadow-sm">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      <button onclick="document.getElementById('app-sidebar').classList.toggle('mobile-open')" class="md:hidden p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50" aria-label="Menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="font-display text-xl font-bold text-ink" id="page-title">Dasbor Eksekutif</h1>
+          <span id="data-source-badge" class="hidden badge badge-amber text-[10px]">Mode Demo</span>
+        </div>
+        <p class="text-xs text-slate-500 mt-0.5" id="page-subtitle">Ringkasan data SDM seluruh unit Yayasan Ar-Rahmah Sulawesi</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button onclick="openRecordSanksiModal()" class="admin-only items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 transition-all rounded-xl shadow-sm">
+        + Catat Sanksi
+      </button>
+      <button onclick="openRecordSkModal()" class="admin-only items-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-violet-600 hover:bg-violet-700 transition-all rounded-xl shadow-sm">
+        + SK Kegiatan
+      </button>
+      <button onclick="openRecordCutiModal()" class="admin-only items-center gap-1.5 px-3 py-2 text-xs font-semibold btn-gold">
         + Catat Cuti
       </button>
-      <button onclick="openAddPegawaiModal()" class="admin-only flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-sky-600 hover:bg-sky-700 transition-all rounded-xl shadow-sm">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
-        + Tambah Pegawai Baru
+      <button onclick="openAddPegawaiModal()" class="admin-only items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-sky-600 hover:bg-sky-700 transition-all rounded-xl shadow-sm">
+        + Pegawai Baru
       </button>
-      <button onclick="reloadData()" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all" style="border-radius:10px">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+      <button onclick="reloadData()" class="flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-600 border border-slate-200 hover:bg-slate-50 transition-all rounded-xl">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
         Segarkan
       </button>
     </div>
@@ -135,27 +160,121 @@
       <button onclick="showTab('filter')" class="px-4 py-2 bg-amber-600 text-white rounded-xl text-xs font-semibold hover:bg-amber-700 transition-colors whitespace-nowrap">Lihat Daftar Pegawai →</button>
     </div>
 
-    <div class="grid grid-cols-2 gap-4 mb-6" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr))">
-      <div class="scorecard sky col-span-2 md:col-span-1" style="grid-column: 1 / -1">
-        <div class="flex items-center justify-between">
+    <!-- Hero Welcome Banner -->
+    <div class="hero-banner mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="relative z-10">
+        <div class="text-xs font-semibold uppercase tracking-widest mb-1" style="color:#F9B800">Sistem Informasi Sumber Daya Manusia</div>
+        <h2 class="font-display text-2xl md:text-3xl font-bold text-white">Yayasan Ar-Rahmah Sulawesi</h2>
+        <p class="text-sm text-sky-100/90 mt-1">Ringkasan eksekutif kepegawaian, monitoring cuti, pembinaan sanksi, dan arsip SK kegiatan.</p>
+      </div>
+      <div class="relative z-10 flex items-center gap-4 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-5 py-3.5">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-sky-100 font-semibold">Total Pegawai Aktif</div>
+          <div class="font-display text-4xl font-bold text-white leading-tight" id="sc-total">–</div>
+        </div>
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style="background:#F9B800;color:#072B49">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="scorecard sky">
+        <div class="flex items-start justify-between">
           <div>
-            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Total Pegawai Aktif</div>
-            <div class="font-display text-5xl font-bold text-slate-900" id="sc-total">–</div>
-            <div class="text-sm text-slate-500 mt-1">Seluruh unit Yayasan Ar-Rahmah</div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Tenaga Pendidik</div>
+            <div class="font-display text-3xl font-bold text-ink" id="sc-pendidik">–</div>
+            <div class="text-xs text-sky-600 mt-1 font-medium">Guru &amp; Kepala Sekolah</div>
           </div>
-          <div class="w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0" style="background:linear-gradient(135deg,#0EA5E9,#38BDF8)">
-            <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+          <div class="kpi-icon-circle bg-sky-50 text-sky-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
           </div>
         </div>
       </div>
-      <div class="scorecard gold"><div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Tenaga Pendidik</div><div class="font-display text-4xl font-bold text-slate-900" id="sc-pendidik">–</div><div class="text-sm text-amber-600 mt-1 font-medium">Guru &amp; Kepala Sekolah</div></div>
-      <div class="scorecard green"><div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Tenaga Kependidikan</div><div class="font-display text-4xl font-bold text-slate-900" id="sc-kependidikan">–</div><div class="text-sm text-emerald-600 mt-1 font-medium">Admin &amp; Perpustakaan</div></div>
-      <div class="scorecard violet"><div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Tenaga Penunjang</div><div class="font-display text-4xl font-bold text-slate-900" id="sc-penunjang">–</div><div class="text-sm text-violet-600 mt-1 font-medium">Operasional &amp; Layanan</div></div>
-      <div class="scorecard amber"><div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Pegawai Cuti</div><div class="font-display text-4xl font-bold text-amber-600" id="sc-cuti">–</div><div class="text-sm text-amber-700 mt-1 font-medium">Melahirkan / Umroh / Sakit</div></div>
-      <div class="scorecard rose"><div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Pegawai Resign/Nonaktif</div><div class="font-display text-4xl font-bold text-slate-900" id="sc-resign">–</div><div class="text-sm text-rose-500 mt-1 font-medium">Status tidak aktif</div></div>
-      <div class="scorecard sky"><div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Rata-rata Usia</div><div class="font-display text-4xl font-bold text-slate-900" id="sc-avg-usia">–</div><div class="text-sm text-sky-600 mt-1 font-medium">Tahun</div></div>
-      <div class="scorecard gold"><div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Bersertifikasi</div><div class="font-display text-4xl font-bold text-slate-900" id="sc-bersertifikat">–</div><div class="text-sm text-amber-600 mt-1 font-medium">% punya sertifikasi</div></div>
-      <div class="scorecard green"><div class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Data Lengkap</div><div class="font-display text-4xl font-bold text-slate-900" id="sc-data-lengkap">–</div><div class="text-sm text-emerald-600 mt-1 font-medium">% profil lengkap</div></div>
+      <div class="scorecard green">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Tenaga Kependidikan</div>
+            <div class="font-display text-3xl font-bold text-ink" id="sc-kependidikan">–</div>
+            <div class="text-xs text-emerald-600 mt-1 font-medium">Admin &amp; Perpustakaan</div>
+          </div>
+          <div class="kpi-icon-circle bg-emerald-50 text-emerald-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="scorecard violet">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Tenaga Penunjang</div>
+            <div class="font-display text-3xl font-bold text-ink" id="sc-penunjang">–</div>
+            <div class="text-xs text-violet-600 mt-1 font-medium">Operasional &amp; Layanan</div>
+          </div>
+          <div class="kpi-icon-circle bg-violet-50 text-violet-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="scorecard gold">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pegawai Cuti</div>
+            <div class="font-display text-3xl font-bold text-amber-600" id="sc-cuti">–</div>
+            <div class="text-xs text-amber-700 mt-1 font-medium">Sedang cuti aktif saat ini</div>
+          </div>
+          <div class="kpi-icon-circle bg-amber-50 text-amber-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="scorecard rose">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Resign / Dipecat / Nonaktif</div>
+            <div class="font-display text-3xl font-bold text-ink" id="sc-resign">–</div>
+            <div class="text-xs text-rose-600 mt-1 font-medium">Status tidak aktif</div>
+          </div>
+          <div class="kpi-icon-circle bg-rose-50 text-rose-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7a4 4 0 11-8 0 4 4 0 018 0zM9 14a6 6 0 00-6 6v1h12v-1a6 6 0 00-6-6zM21 12h-6"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="scorecard sky">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Rata-rata Usia</div>
+            <div class="font-display text-3xl font-bold text-ink" id="sc-avg-usia">–</div>
+            <div class="text-xs text-sky-600 mt-1 font-medium">Tahun (pegawai aktif)</div>
+          </div>
+          <div class="kpi-icon-circle bg-sky-50 text-sky-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="scorecard gold">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Bersertifikasi</div>
+            <div class="font-display text-3xl font-bold text-ink" id="sc-bersertifikat">–</div>
+            <div class="text-xs text-amber-600 mt-1 font-medium">% punya sertifikasi</div>
+          </div>
+          <div class="kpi-icon-circle bg-amber-50 text-amber-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="scorecard green">
+        <div class="flex items-start justify-between">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Data Lengkap</div>
+            <div class="font-display text-3xl font-bold text-ink" id="sc-data-lengkap">–</div>
+            <div class="text-xs text-emerald-600 mt-1 font-medium">% profil lengkap</div>
+          </div>
+          <div class="kpi-icon-circle bg-emerald-50 text-emerald-600">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- Widget Real-time: Pegawai Sedang Cuti -->
@@ -182,7 +301,7 @@
     </div>
 
     <div class="card p-6 mb-6"><h3 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4">Kelengkapan Data Pegawai</h3><div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="completeness-grid"></div></div>
-    <div class="card p-6 mb-6"><h3 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4">Distribusi Per Unit</h3><div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="unit-breakdown"></div></div>
+    <div class="card p-6 mb-6"><h3 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4">Distribusi Per Unit</h3><div class="grid grid-cols-2 md:grid-cols-5 gap-4" id="unit-breakdown"></div></div>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
       <div class="card p-6"><h3 class="font-semibold text-slate-800 mb-1">Demografi Usia</h3><p class="text-xs text-slate-400 mb-4">Berdasarkan kelompok usia pegawai aktif</p><div class="chart-container" style="height:260px"><canvas id="chart-usia"></canvas></div></div>
       <div class="card p-6"><h3 class="font-semibold text-slate-800 mb-1">Rasio Pilar SDM</h3><p class="text-xs text-slate-400 mb-4">Pendidik vs Kependidikan vs Penunjang</p><div class="chart-container" style="height:260px"><canvas id="chart-pilar"></canvas></div></div>
@@ -226,9 +345,9 @@
       </div>
       <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Data Dasar &amp; Status</div>
       <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-5">
-        <div><label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Unit Tugas</label><select id="f-unit" class="filter-select" onchange="applyFilters()"><option value="">Semua Unit</option><option>PAUD</option><option>SDIT</option><option>SMPIT</option><option>SMAIT</option><option>Yayasan</option></select></div>
-        <div><label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Status Pegawai</label><select id="f-status-pegawai" class="filter-select" onchange="applyFilters()"><option value="">Aktif &amp; Cuti</option><option value="Aktif">Aktif (Bertugas)</option><option value="Cuti">Sedang Cuti</option><option value="Resign">Resign / Keluar</option><option value="Semua">Semua Pegawai</option></select></div>
-        <div><label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Status Kepegawaian</label><select id="f-status-kep" class="filter-select" onchange="applyFilters()"><option value="">Semua Status</option><option>GTY</option><option>GTTY</option><option>Percobaan</option><option>Pegawai Lepas</option></select></div>
+        <div><label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Unit Tugas</label><select id="f-unit" class="filter-select" onchange="applyFilters()"><option value="">Semua Unit</option><option>PAUD</option><option>SDIT</option><option>SMPIT</option><option>SMAIT</option><option>Divisi Yayasan</option></select></div>
+        <div><label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Status Pegawai</label><select id="f-status-pegawai" class="filter-select" onchange="applyFilters()"><option value="">Aktif &amp; Cuti</option><option value="Aktif">Aktif (Bertugas)</option><option value="Cuti">Sedang Cuti</option><option value="Resign">Resign / Dipecat / Nonaktif</option><option value="Semua">Semua Pegawai</option></select></div>
+        <div><label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Status Kepegawaian</label><select id="f-status-kep" class="filter-select" onchange="applyFilters()"><option value="">Semua Status</option><option>PTY</option><option>PTTY</option><option>Percobaan</option><option>Pegawai Lepas</option></select></div>
         <div><label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Kelompok Usia</label><select id="f-usia" class="filter-select" onchange="applyFilters()"><option value="">Semua Usia</option><option value="<25 Tahun">&lt;25 Tahun</option><option value="25-35 Tahun">25-35 Tahun</option><option value="36-45 Tahun">36-45 Tahun</option><option value="46-55 Tahun">46-55 Tahun</option><option value=">55 Tahun">&gt;55 Tahun</option></select></div>
         <div><label class="block text-xs font-semibold text-slate-500 uppercase tracking-wide mb-1.5">Jabatan</label><select id="f-jabatan" class="filter-select" onchange="applyFilters()"><option value="">Semua Jabatan</option></select></div>
       </div>
@@ -291,7 +410,8 @@
       <div class="card mb-6 overflow-hidden"><div class="p-5 border-b border-slate-100 flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-sky-50 flex items-center justify-center"><svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div><div><h3 class="font-semibold text-slate-800">Riwayat Kepegawaian</h3><p class="text-xs text-slate-400">Status &amp; masa kerja</p></div></div><div class="overflow-x-auto"><table class="data-table"><thead><tr><th>Status Kepegawaian</th><th>Tanggal Mulai</th><th>Tanggal Selesai</th><th>Durasi</th><th>Kelompok Masa Kerja</th><th>Status</th></tr></thead><tbody id="p-table-kepegawaian"><tr><td colspan="6" class="text-center text-slate-400 py-4">–</td></tr></tbody></table></div></div>
       <div class="card mb-6 overflow-hidden"><div class="p-5 border-b border-slate-100 flex items-center justify-between"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center"><svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></div><div><h3 class="font-semibold text-slate-800">Riwayat Cuti &amp; Izin Resmi</h3><p class="text-xs text-slate-400">Pencatatan cuti melahirkan, umroh, sakit, dan izin dinas</p></div></div><button onclick="openRecordCutiModal(document.getElementById('p-nama')?.textContent)" class="admin-only flex items-center gap-1.5 px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-semibold transition"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>+ Catat Cuti</button></div><div class="overflow-x-auto"><table class="data-table"><thead><tr><th>Jenis Cuti</th><th>Tanggal Mulai</th><th>Tanggal Selesai</th><th>Durasi</th><th>Pengganti (Inval)</th><th>Keterangan / SK</th><th>Status</th></tr></thead><tbody id="p-table-cuti"><tr><td colspan="7" class="text-center text-slate-400 py-4">Tidak ada data cuti</td></tr></tbody></table></div></div>
       <div class="card mb-6 overflow-hidden"><div class="p-5 border-b border-slate-100 flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center"><svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></div><div><h3 class="font-semibold text-slate-800">Riwayat Jabatan</h3><p class="text-xs text-slate-400">Posisi &amp; tugas</p></div></div><div class="overflow-x-auto"><table class="data-table"><thead><tr><th>Jabatan</th><th>Rincian Tugas / Kelas</th><th>Unit</th><th>Status</th></tr></thead><tbody id="p-table-jabatan"><tr><td colspan="4" class="text-center text-slate-400 py-4">–</td></tr></tbody></table></div></div>
-      <div class="card mb-6 overflow-hidden"><div class="p-5 border-b border-slate-100 flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-violet-50 flex items-center justify-center"><svg class="w-4 h-4 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg></div><div><h3 class="font-semibold text-slate-800">Riwayat Kepanitiaan</h3><p class="text-xs text-slate-400">Keterlibatan dalam kegiatan</p></div></div><div class="overflow-x-auto"><table class="data-table"><thead><tr><th>Nama Kegiatan</th><th>Peran</th><th>Tahun</th><th>Tingkat</th><th>No. SK</th></tr></thead><tbody id="p-table-kepanitiaan"><tr><td colspan="5" class="text-center text-slate-400 py-4">Tidak ada data</td></tr></tbody></table></div></div>
+      <div class="card mb-6 overflow-hidden"><div class="p-5 border-b border-slate-100 flex items-center justify-between"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center"><svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></div><div><h3 class="font-semibold text-slate-800">Riwayat Pembinaan &amp; Sanksi</h3><p class="text-xs text-slate-400">Teguran Lisan, Teguran Tertulis, SP 1, SP 2, dan Pemberhentian</p></div></div><button onclick="openRecordSanksiModal(document.getElementById('p-nama')?.textContent)" class="admin-only items-center gap-1.5 px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-semibold transition">+ Catat Sanksi</button></div><div class="overflow-x-auto"><table class="data-table"><thead><tr><th>Jenis Sanksi</th><th>Tanggal</th><th>No. Surat</th><th>Pelanggaran / Uraian</th><th>Tindak Lanjut</th><th>Status</th><th>Dokumen</th></tr></thead><tbody id="p-table-sanksi"><tr><td colspan="7" class="text-center text-slate-400 py-4">Tidak ada catatan sanksi</td></tr></tbody></table></div></div>
+      <div class="card mb-6 overflow-hidden"><div class="p-5 border-b border-slate-100 flex items-center justify-between"><div class="flex items-center gap-3"><div class="w-8 h-8 rounded-lg bg-violet-50 flex items-center justify-center"><svg class="w-4 h-4 text-violet-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg></div><div><h3 class="font-semibold text-slate-800">Riwayat Kepanitiaan &amp; SK Kegiatan</h3><p class="text-xs text-slate-400">Keterlibatan guru/pegawai dalam kegiatan beserta Nomor SK</p></div></div><button onclick="openRecordSkModal(document.getElementById('p-nama')?.textContent)" class="admin-only items-center gap-1.5 px-3 py-1.5 bg-violet-600 hover:bg-violet-700 text-white rounded-lg text-xs font-semibold transition">+ Tambah SK</button></div><div class="overflow-x-auto"><table class="data-table"><thead><tr><th>Nama Kegiatan</th><th>Peran</th><th>Tahun / Tgl SK</th><th>Tingkat</th><th>No. SK</th><th>Dokumen</th></tr></thead><tbody id="p-table-kepanitiaan"><tr><td colspan="6" class="text-center text-slate-400 py-4">Tidak ada data</td></tr></tbody></table></div></div>
       <div class="card mb-6 overflow-hidden"><div class="p-5 border-b border-slate-100 flex items-center gap-3"><div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:#F0FDF4"><svg class="w-4 h-4" style="color:#16A34A" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"/></svg></div><div><h3 class="font-semibold text-slate-800">Riwayat Pendidikan</h3><p class="text-xs text-slate-400">Pendidikan formal</p></div></div><div class="overflow-x-auto"><table class="data-table"><thead><tr><th>Jenjang</th><th>Institusi</th><th>Jurusan</th><th>Thn Masuk</th><th>Thn Lulus</th><th>Gelar</th><th>Ket</th></tr></thead><tbody id="p-table-pendidikan"><tr><td colspan="7" class="text-center text-slate-400 py-4">Tidak ada data</td></tr></tbody></table></div></div>
       <div class="card mb-6 overflow-hidden"><div class="p-5 border-b border-slate-100 flex items-center gap-3"><div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:#EDE9FE"><svg class="w-4 h-4" style="color:#7C3AED" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg></div><div><h3 class="font-semibold text-slate-800">Sertifikasi &amp; Pelatihan</h3><p class="text-xs text-slate-400">Sertifikat dan pelatihan</p></div></div><div class="overflow-x-auto"><table class="data-table"><thead><tr><th>Nama</th><th>Jenis</th><th>No. Sertifikat</th><th>Penerbit</th><th>Bidang</th><th>Tgl Terbit</th><th>Kadaluarsa</th><th>Link</th></tr></thead><tbody id="p-table-sertifikasi"><tr><td colspan="8" class="text-center text-slate-400 py-4">Tidak ada data</td></tr></tbody></table></div></div>
       <div class="card overflow-hidden"><div class="p-5 border-b border-slate-100 flex items-center gap-3"><div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:#FFF7ED"><svg class="w-4 h-4" style="color:#EA580C" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg></div><div><h3 class="font-semibold text-slate-800">Data Keluarga</h3><p class="text-xs text-slate-400">Pasangan &amp; anak</p></div></div><div class="overflow-x-auto"><table class="data-table"><thead><tr><th>Hubungan</th><th>Nama</th><th>Tempat Lahir</th><th>Tanggal Lahir</th><th>Usia</th><th>Pekerjaan</th><th>Ket</th></tr></thead><tbody id="p-table-keluarga"><tr><td colspan="7" class="text-center text-slate-400 py-4">Tidak ada data</td></tr></tbody></table></div></div>
@@ -377,9 +497,9 @@
         <p class="text-xs text-slate-400 mb-5">Status pilar SDM, unit kerja, golongan, dan TMT</p>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div><label class="form-label">Pilar SDM</label><select id="f-pilar-sdm" class="form-input"><option>Tenaga Pendidik</option><option>Tenaga Kependidikan</option><option>Tenaga Penunjang/Operasional</option></select></div>
-          <div><label class="form-label">Unit Tugas Utama</label><select id="f-unit-tugas" class="form-input"><option>PAUD</option><option>SDIT</option><option>SMPIT</option><option>SMAIT</option><option>Yayasan</option></select></div>
+          <div><label class="form-label">Unit Tugas Utama</label><select id="f-unit-tugas" class="form-input"><option>PAUD</option><option>SDIT</option><option>SMPIT</option><option>SMAIT</option><option>Divisi Yayasan</option></select></div>
           <div><label class="form-label">Tahun Masuk / Awal Pengabdian</label><input type="number" id="f-tahun-masuk" class="form-input" placeholder="2018" min="1980" max="2030" /></div>
-          <div><label class="form-label">Status Kepegawaian</label><select id="f-status-kepegawaian" class="form-input"><option>GTY</option><option>GTTY</option><option>Percobaan</option><option>Pegawai Lepas</option></select></div>
+          <div><label class="form-label">Status Kepegawaian</label><select id="f-status-kepegawaian" class="form-input"><option>PTY</option><option>PTTY</option><option>Percobaan</option><option>Pegawai Lepas</option></select></div>
           <div><label class="form-label">Golongan / Pangkat</label><input type="text" id="f-golongan" class="form-input" placeholder="III/a, III/b, Penata Muda, dll" /></div>
           <div><label class="form-label">TMT Golongan</label><input type="date" id="f-tmt-golongan" class="form-input" /></div>
         </div>
@@ -476,16 +596,157 @@
       </div>
     </div>
   </div>
+  <!-- ===== TAB 5: PEMBINAAN & SANKSI ===== -->
+  <div id="tab-sanksi" class="hidden p-8 fade-in">
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+      <div class="scorecard sky">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Teguran Lisan</div>
+        <div class="font-display text-3xl font-bold text-sky-700" id="sanksi-cnt-lisan">0</div>
+        <div class="text-xs text-slate-500 mt-1">Pembinaan awal</div>
+      </div>
+      <div class="scorecard gold">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Teguran Tertulis</div>
+        <div class="font-display text-3xl font-bold text-amber-600" id="sanksi-cnt-tertulis">0</div>
+        <div class="text-xs text-slate-500 mt-1">Surat teguran</div>
+      </div>
+      <div class="scorecard amber">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">SP 1</div>
+        <div class="font-display text-3xl font-bold text-orange-600" id="sanksi-cnt-sp1">0</div>
+        <div class="text-xs text-slate-500 mt-1">Peringatan Pertama</div>
+      </div>
+      <div class="scorecard rose">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">SP 2</div>
+        <div class="font-display text-3xl font-bold text-rose-600" id="sanksi-cnt-sp2">0</div>
+        <div class="text-xs text-slate-500 mt-1">Peringatan Kedua</div>
+      </div>
+      <div class="scorecard rose">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pecat / PHK</div>
+        <div class="font-display text-3xl font-bold text-slate-900" id="sanksi-cnt-pecat">0</div>
+        <div class="text-xs text-rose-600 mt-1 font-medium">Pemberhentian</div>
+      </div>
+    </div>
+
+    <div class="card p-4 mb-5 flex flex-col md:flex-row gap-3 items-center justify-between">
+      <div class="flex flex-1 flex-col sm:flex-row gap-3 w-full">
+        <input type="text" id="f-sanksi-search" class="form-input flex-1" placeholder="Cari nama pegawai, no. surat, atau pelanggaran..." oninput="renderSanksiTab()" />
+        <select id="f-sanksi-jenis" class="filter-select sm:w-52" onchange="renderSanksiTab()">
+          <option value="">Semua Jenis Sanksi</option>
+          <option value="Teguran Lisan">Teguran Lisan</option>
+          <option value="Teguran Tertulis">Teguran Tertulis</option>
+          <option value="SP 1">SP 1</option>
+          <option value="SP 2">SP 2</option>
+          <option value="Pecat">Pecat</option>
+        </select>
+        <select id="f-sanksi-unit" class="filter-select sm:w-44" onchange="renderSanksiTab()">
+          <option value="">Semua Unit</option>
+          <option>PAUD</option>
+          <option>SDIT</option>
+          <option>SMPIT</option>
+          <option>SMAIT</option>
+          <option>Divisi Yayasan</option>
+        </select>
+      </div>
+      <button onclick="openRecordSanksiModal()" class="admin-only whitespace-nowrap px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-semibold text-sm transition shadow-sm">
+        + Catat Sanksi / Pembinaan
+      </button>
+    </div>
+
+    <div class="card overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Nama Pegawai</th>
+              <th>Unit</th>
+              <th>Jenis Sanksi</th>
+              <th>No. Surat</th>
+              <th>Pelanggaran / Uraian</th>
+              <th>Tindak Lanjut</th>
+              <th>Status</th>
+              <th>Dokumen</th>
+            </tr>
+          </thead>
+          <tbody id="sanksi-table-body">
+            <tr><td colspan="9" class="text-center text-slate-400 py-8">Belum ada data pembinaan / sanksi</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAB 6: DATA SK KEGIATAN PEGAWAI ===== -->
+  <div id="tab-sk" class="hidden p-8 fade-in">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div class="scorecard sky">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Total SK Kegiatan</div>
+        <div class="font-display text-3xl font-bold text-ink" id="sk-cnt-total">0</div>
+        <div class="text-xs text-sky-600 mt-1 font-medium">Seluruh arsip SK kegiatan</div>
+      </div>
+      <div class="scorecard gold">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Guru &amp; Pegawai Terlibat</div>
+        <div class="font-display text-3xl font-bold text-ink" id="sk-cnt-pegawai">0</div>
+        <div class="text-xs text-amber-600 mt-1 font-medium">Pegawai memiliki SK kegiatan</div>
+      </div>
+      <div class="scorecard green">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">SK Tahun Berjalan</div>
+        <div class="font-display text-3xl font-bold text-ink" id="sk-cnt-tahun">0</div>
+        <div class="text-xs text-emerald-600 mt-1 font-medium">Kegiatan tahun ini</div>
+      </div>
+    </div>
+
+    <div class="card p-4 mb-5 flex flex-col md:flex-row gap-3 items-center justify-between">
+      <div class="flex flex-1 flex-col sm:flex-row gap-3 w-full">
+        <input type="text" id="f-sk-search" class="form-input flex-1" placeholder="Cari nama guru/pegawai, nama kegiatan, peran, atau nomor SK..." oninput="renderSkTab()" />
+        <select id="f-sk-tingkat" class="filter-select sm:w-44" onchange="renderSkTab()">
+          <option value="">Semua Tingkat</option>
+          <option value="Divisi Yayasan">Divisi Yayasan</option>
+          <option value="Unit / Sekolah">Unit / Sekolah</option>
+          <option value="Eksternal">Eksternal</option>
+        </select>
+        <select id="f-sk-tahun" class="filter-select sm:w-36" onchange="renderSkTab()">
+          <option value="">Semua Tahun</option>
+        </select>
+      </div>
+      <button onclick="openRecordSkModal()" class="admin-only whitespace-nowrap px-4 py-2.5 bg-violet-600 hover:bg-violet-700 text-white rounded-xl font-semibold text-sm transition shadow-sm">
+        + Tambah SK Kegiatan
+      </button>
+    </div>
+
+    <div class="card overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Nama Guru / Pegawai</th>
+              <th>Unit</th>
+              <th>Nama Kegiatan</th>
+              <th>Peran / Jabatan</th>
+              <th>Nomor SK</th>
+              <th>Tahun / Tgl SK</th>
+              <th>Tingkat</th>
+              <th>Dokumen SK</th>
+            </tr>
+          </thead>
+          <tbody id="sk-table-body">
+            <tr><td colspan="8" class="text-center text-slate-400 py-8">Belum ada data SK kegiatan</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
 </main>
 
 <!-- ===== MODAL LOGIN ADMIN ===== -->
 <div id="login-screen" class="hidden-screen" style="display:none">
   <button onclick="closeAdminLogin()" class="absolute top-6 right-6 text-slate-400 hover:text-white transition-colors" style="position:fixed;top:24px;right:24px"><svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
   <div class="w-full max-w-sm mx-4">
-    <div class="text-center mb-10">
-      <div class="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4" style="background:linear-gradient(135deg,#0EA5E9,#0369A1)"><svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></div>
-      <div class="font-display text-2xl font-bold text-white mb-1">HRIS Ar-Rahmah</div>
-      <div class="text-slate-400 text-sm">Masukkan PIN Admin</div>
+    <div class="text-center mb-8">
+      <div class="inline-block bg-white rounded-2xl px-6 py-3 mb-4 shadow-xl" style="border-bottom:3px solid #F9B800">
+        <img src="assets/logo-arrahmah.png" alt="Yayasan Ar-Rahmah Sulawesi" class="h-12 w-auto object-contain mx-auto" />
+      </div>
+      <div class="font-display text-2xl font-bold text-white mb-1">Portal Admin HRIS</div>
+      <div class="text-sky-200/80 text-sm">Masukkan 6 Digit PIN Admin</div>
     </div>
     <div class="flex justify-center gap-3 mb-6" id="pin-boxes">
       <input class="pin-input" maxlength="1" type="password" inputmode="numeric" pattern="[0-9]" id="pin-0" oninput="onPinInput(0)" onkeydown="onPinKey(event,0)" />
@@ -510,9 +771,9 @@
     <div class="grid grid-cols-2 gap-3 mb-4">
       <div class="col-span-2"><label class="form-label">Nama Lengkap <span class="req">*</span></label><input type="text" id="m-add-nama" class="form-input" placeholder="Nama lengkap pegawai" /></div>
       <div><label class="form-label">NIY (Nomor Induk)</label><input type="text" id="m-add-niy" class="form-input" placeholder="Kosongkan untuk auto ARR-xxx" /></div>
-      <div><label class="form-label">Unit Tugas</label><select id="m-add-unit" class="form-input"><option>PAUD</option><option selected>SDIT</option><option>SMPIT</option><option>SMAIT</option><option>Yayasan</option></select></div>
+      <div><label class="form-label">Unit Tugas</label><select id="m-add-unit" class="form-input"><option>PAUD</option><option selected>SDIT</option><option>SMPIT</option><option>SMAIT</option><option>Divisi Yayasan</option></select></div>
       <div><label class="form-label">Pilar SDM</label><select id="m-add-pilar" class="form-input"><option selected>Tenaga Pendidik</option><option>Tenaga Kependidikan</option><option>Tenaga Penunjang/Operasional</option></select></div>
-      <div><label class="form-label">Status Kepegawaian</label><select id="m-add-status-kep" class="form-input"><option selected>GTY</option><option>GTTY</option><option>Percobaan</option><option>Pegawai Lepas</option></select></div>
+      <div><label class="form-label">Status Kepegawaian</label><select id="m-add-status-kep" class="form-input"><option selected>PTY</option><option>PTTY</option><option>Percobaan</option><option>Pegawai Lepas</option></select></div>
       <div><label class="form-label">Jabatan Awal</label><input type="text" id="m-add-jabatan" class="form-input" placeholder="Guru Kelas, Staf Admin, dll" /></div>
       <div><label class="form-label">Jenis Kelamin</label><select id="m-add-jk" class="form-input"><option>Laki-laki</option><option>Perempuan</option></select></div>
       <div class="col-span-2"><label class="form-label">Tanggal Lahir</label><input type="date" id="m-add-tgl-lahir" class="form-input" /></div>
@@ -537,6 +798,7 @@
           <option value="Aktif">Aktif</option>
           <option value="Cuti">Cuti</option>
           <option value="Resign">Resign</option>
+          <option value="Dipecat">Dipecat</option>
           <option value="Pensiun">Pensiun</option>
           <option value="Non-Aktif">Non-Aktif Lainnya</option>
         </select>
@@ -571,7 +833,7 @@
           <option>SDIT</option>
           <option>SMPIT</option>
           <option>SMAIT</option>
-          <option>Yayasan</option>
+          <option>Divisi Yayasan</option>
         </select>
       </div>
       <div>
@@ -608,6 +870,7 @@
           <label class="form-label">Jenis Cuti <span class="req">*</span></label>
           <select id="m-cuti-jenis" class="form-input">
             <option value="Cuti Melahirkan">Cuti Melahirkan (Maternity)</option>
+            <option value="Cuti Menikah">Cuti Menikah</option>
             <option value="Cuti Umroh / Haji">Cuti Umroh / Haji</option>
             <option value="Cuti Sakit">Cuti Sakit</option>
             <option value="Cuti Alasan Penting">Cuti Alasan Penting</option>
@@ -656,6 +919,140 @@
     <div class="flex justify-end gap-2">
       <button onclick="closeModal('modal-record-cuti')" class="btn-secondary">Batal</button>
       <button onclick="submitRecordCuti()" id="btn-submit-cuti" class="btn-primary bg-amber-600 hover:bg-amber-700">Simpan Data Cuti</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL HRD: CATAT PEMBINAAN & SANKSI ===== -->
+<div id="modal-record-sanksi" class="modal-backdrop hidden">
+  <div class="card p-6 w-full max-w-lg mx-4 bg-white relative max-h-[90vh] overflow-y-auto">
+    <button onclick="closeModal('modal-record-sanksi')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+    <h3 class="font-display font-bold text-lg text-ink mb-1">Catat Pembinaan / Sanksi Pegawai</h3>
+    <p class="text-xs text-slate-500 mb-4">Pencatatan resmi Teguran Lisan, Teguran Tertulis, SP 1, SP 2, dan Pemberhentian (Pecat)</p>
+    <div class="space-y-3.5 mb-5">
+      <div>
+        <label class="form-label">Nama Pegawai <span class="req">*</span></label>
+        <select id="m-sanksi-nama" class="form-input" onchange="onSanksiPegawaiChange()">
+          <option value="">-- Pilih Pegawai --</option>
+        </select>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="form-label">Unit</label>
+          <input type="text" id="m-sanksi-unit" class="form-input bg-slate-50" readonly placeholder="Unit tugas" />
+        </div>
+        <div>
+          <label class="form-label">Jenis Sanksi <span class="req">*</span></label>
+          <select id="m-sanksi-jenis" class="form-input" onchange="onSanksiJenisChange()">
+            <option value="Teguran Lisan">Teguran Lisan</option>
+            <option value="Teguran Tertulis">Teguran Tertulis</option>
+            <option value="SP 1">SP 1 (Surat Peringatan 1)</option>
+            <option value="SP 2">SP 2 (Surat Peringatan 2)</option>
+            <option value="Pecat">Pecat (Pemberhentian / PHK)</option>
+          </select>
+        </div>
+      </div>
+      <div id="m-sanksi-pecat-warn" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800">
+        <strong>Perhatian:</strong> Memilih <strong>Pecat</strong> akan otomatis mengubah status pegawai pada Master Pegawai menjadi <strong>Dipecat</strong> dan mencatatnya ke Riwayat Kepegawaian.
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="form-label">Tanggal <span class="req">*</span></label>
+          <input type="date" id="m-sanksi-tanggal" class="form-input" />
+        </div>
+        <div>
+          <label class="form-label">No. Surat / Berita Acara</label>
+          <input type="text" id="m-sanksi-nosurat" class="form-input" placeholder="001/HRD-ARR/SP1/2026" />
+        </div>
+      </div>
+      <div>
+        <label class="form-label">Uraian Pelanggaran / Alasan <span class="req">*</span></label>
+        <textarea id="m-sanksi-pelanggaran" class="form-input" rows="2" placeholder="Jelaskan kronologi atau alasan pembinaan/sanksi"></textarea>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="form-label">Tindak Lanjut / Pembinaan</label>
+          <input type="text" id="m-sanksi-tindak" class="form-input" placeholder="Bimbingan berkala, evaluasi 3 bulan, dll" />
+        </div>
+        <div>
+          <label class="form-label">Status Sanksi</label>
+          <select id="m-sanksi-status" class="form-input">
+            <option value="Aktif">Aktif / Berlaku</option>
+            <option value="Selesai">Selesai / Dicabut</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="form-label">Link Dokumen Surat (Google Drive / URL)</label>
+        <input type="url" id="m-sanksi-link" class="form-input" placeholder="https://drive.google.com/..." />
+      </div>
+    </div>
+    <div class="flex justify-end gap-2">
+      <button onclick="closeModal('modal-record-sanksi')" class="btn-secondary">Batal</button>
+      <button onclick="submitRecordSanksi()" id="btn-submit-sanksi" class="btn-primary" style="background:linear-gradient(135deg,#DC2626,#991B1B)">Simpan Catatan Sanksi</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MODAL HRD: TAMBAH DATA SK KEGIATAN ===== -->
+<div id="modal-record-sk" class="modal-backdrop hidden">
+  <div class="card p-6 w-full max-w-lg mx-4 bg-white relative max-h-[90vh] overflow-y-auto">
+    <button onclick="closeModal('modal-record-sk')" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+    <h3 class="font-display font-bold text-lg text-ink mb-1">Tambah Data SK Kegiatan Pegawai</h3>
+    <p class="text-xs text-slate-500 mb-4">Catat Surat Keputusan (SK) keterlibatan guru/pegawai pada kepanitiaan atau kegiatan</p>
+    <div class="space-y-3.5 mb-5">
+      <div>
+        <label class="form-label">Nama Guru / Pegawai <span class="req">*</span></label>
+        <select id="m-sk-nama" class="form-input">
+          <option value="">-- Pilih Pegawai --</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Nama Kegiatan <span class="req">*</span></label>
+        <input type="text" id="m-sk-kegiatan" class="form-input" placeholder="PPDB 2026, Panitia Ujian, Milad Yayasan, Daurah Quran, dll" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="form-label">Peran / Jabatan <span class="req">*</span></label>
+          <input type="text" id="m-sk-peran" class="form-input" placeholder="Ketua Panitia, Sekretaris, Penguji, Anggota" />
+        </div>
+        <div>
+          <label class="form-label">Tingkat Kegiatan</label>
+          <select id="m-sk-tingkat" class="form-input">
+            <option value="Divisi Yayasan">Divisi Yayasan</option>
+            <option value="Unit / Sekolah">Unit / Sekolah</option>
+            <option value="Eksternal">Eksternal</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="form-label">Nomor SK <span class="req">*</span></label>
+          <input type="text" id="m-sk-nomor" class="form-input" placeholder="SK/014/YAR/2026" />
+        </div>
+        <div>
+          <label class="form-label">Tanggal SK</label>
+          <input type="date" id="m-sk-tanggal" class="form-input" onchange="onSkTanggalChange()" />
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="form-label">Tahun <span class="req">*</span></label>
+          <input type="number" id="m-sk-tahun" class="form-input" min="2000" max="2035" placeholder="2026" />
+        </div>
+        <div>
+          <label class="form-label">Link Dokumen SK (Opsional)</label>
+          <input type="url" id="m-sk-link" class="form-input" placeholder="https://drive.google.com/..." />
+        </div>
+      </div>
+      <div>
+        <label class="form-label">Keterangan Tambahan</label>
+        <input type="text" id="m-sk-ket" class="form-input" placeholder="Catatan singkat tugas atau periode kegiatan" />
+      </div>
+    </div>
+    <div class="flex justify-end gap-2">
+      <button onclick="closeModal('modal-record-sk')" class="btn-secondary">Batal</button>
+      <button onclick="submitRecordSk()" id="btn-submit-sk" class="btn-primary" style="background:linear-gradient(135deg,#6D28D9,#4C1D95)">Simpan Data SK</button>
     </div>
   </div>
 </div>

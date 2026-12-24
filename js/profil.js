@@ -51,8 +51,8 @@ function renderProfil(nama) {
   document.getElementById("p-niy").textContent = p.niy || "–";
   document.getElementById("p-pilar").textContent = p.pilar_sdm || "–";
   document.getElementById("p-jabatan-full").textContent = (p.jabatan_aktif || "–") + (p.rincian_tugas ? " · " + p.rincian_tugas : "");
-  document.getElementById("p-unit-badge").textContent = p.unit || "–";
-  document.getElementById("p-status-kep").textContent = p.status_kepegawaian || "–";
+  document.getElementById("p-unit-badge").textContent = (p.unit === "Yayasan" ? "Divisi Yayasan" : p.unit) || "–";
+  document.getElementById("p-status-kep").textContent = (p.status_kepegawaian === "GTY" ? "PTY" : p.status_kepegawaian === "GTTY" ? "PTTY" : p.status_kepegawaian) || "–";
   
   document.getElementById("p-ttl").textContent = (p.tempat_lahir && p.tanggal_lahir) ? p.tempat_lahir + ", " + formatDate(p.tanggal_lahir) : "–";
   document.getElementById("p-usia").textContent = p.usia ? p.usia + " tahun" : "–";
@@ -86,11 +86,37 @@ function renderProfil(nama) {
   const matchNama = k => k.nama && k.nama.trim().toLowerCase() === p.nama.trim().toLowerCase();
   renderTblKep((allData.kepegawaian || []).filter(matchNama));
   renderTblCuti((allData.cuti || []).filter(matchNama));
+  renderTblSanksi((allData.sanksi || []).filter(matchNama));
   renderTblJab((allData.jabatan || []).filter(matchNama));
   renderTblPan((allData.kepanitiaan || []).filter(matchNama));
   renderTblPend((allData.pendidikan || []).filter(matchNama));
   renderTblSert((allData.sertifikasi || []).filter(matchNama));
   renderTblKel((allData.keluarga || []).filter(matchNama));
+}
+
+function renderTblSanksi(d) {
+  const tb = document.getElementById("p-table-sanksi");
+  if (!tb) return;
+  if (!d.length) {
+    tb.innerHTML = '<tr><td colspan="7" class="text-center text-slate-400 py-4">Tidak ada catatan pembinaan / sanksi</td></tr>';
+    return;
+  }
+  const sBadge = {
+    "Teguran Lisan": "badge-sky",
+    "Teguran Tertulis": "badge-gold",
+    "SP 1": "badge-orange",
+    "SP 2": "badge-rose",
+    "Pecat": "badge-dark"
+  };
+  tb.innerHTML = d.map(r => `<tr>
+    <td><span class="badge ${sBadge[r.jenis_sanksi] || "badge-slate"}">${escHtml(r.jenis_sanksi)}</span></td>
+    <td class="whitespace-nowrap">${r.tanggal ? formatDate(r.tanggal) : "–"}</td>
+    <td class="text-xs font-mono text-slate-500">${escHtml(r.no_surat) || "–"}</td>
+    <td class="text-slate-700">${escHtml(r.pelanggaran) || "–"}</td>
+    <td class="text-xs text-slate-600">${escHtml(r.tindak_lanjut) || "–"}</td>
+    <td><span class="badge ${r.status_sanksi === "Selesai" ? "badge-green" : "badge-rose"}">${escHtml(r.status_sanksi || "Aktif")}</span></td>
+    <td>${r.link_dokumen ? `<a href="${escHtml(r.link_dokumen)}" target="_blank" rel="noopener" class="text-sky-600 hover:underline text-xs font-semibold">Lihat →</a>` : "–"}</td>
+  </tr>`).join("");
 }
 
 function renderTblCuti(d) {
@@ -102,6 +128,7 @@ function renderTblCuti(d) {
   }
   const jColors = {
     "Cuti Melahirkan": "badge-rose",
+    "Cuti Menikah": "badge-sky",
     "Cuti Umroh / Haji": "badge-green",
     "Cuti Sakit": "badge-amber",
     "Cuti Alasan Penting": "badge-sky",
@@ -134,8 +161,20 @@ function renderTblJab(d) {
 
 function renderTblPan(d) {
   const tb = document.getElementById("p-table-kepanitiaan");
-  if (!d.length) { tb.innerHTML = '<tr><td colspan="5" class="text-center text-slate-400 py-4">Tidak ada data</td></tr>'; return; }
-  tb.innerHTML = d.map(r => `<tr><td class="font-medium">${escHtml(r.kegiatan)}</td><td>${escHtml(r.peran)}</td><td>${escHtml(r.tahun)}</td><td><span class="badge ${r.tingkat === "Yayasan" ? "badge-sky" : "badge-slate"}">${escHtml(r.tingkat)}</span></td><td class="text-xs text-slate-400 font-mono">${escHtml(r.no_sk) || "–"}</td></tr>`).join("");
+  if (!tb) return;
+  if (!d.length) { tb.innerHTML = '<tr><td colspan="6" class="text-center text-slate-400 py-4">Tidak ada data SK kegiatan</td></tr>'; return; }
+  tb.innerHTML = d.map(r => {
+    const tingkatLabel = r.tingkat === "Yayasan" ? "Divisi Yayasan" : (r.tingkat || "–");
+    const tglInfo = r.tanggal_sk ? `${escHtml(r.tahun || "")} <span class="text-xs text-slate-400">(${formatDate(r.tanggal_sk)})</span>` : escHtml(r.tahun || "–");
+    return `<tr>
+      <td class="font-medium text-slate-800">${escHtml(r.kegiatan)}</td>
+      <td>${escHtml(r.peran)}</td>
+      <td>${tglInfo}</td>
+      <td><span class="badge ${tingkatLabel === "Divisi Yayasan" ? "badge-sky" : "badge-slate"}">${escHtml(tingkatLabel)}</span></td>
+      <td class="text-xs text-slate-500 font-mono">${escHtml(r.no_sk) || "–"}</td>
+      <td>${r.link_dokumen ? `<a href="${escHtml(r.link_dokumen)}" target="_blank" rel="noopener" class="text-sky-600 hover:underline text-xs font-semibold">Lihat SK →</a>` : "–"}</td>
+    </tr>`;
+  }).join("");
 }
 
 function renderTblPend(d) {
